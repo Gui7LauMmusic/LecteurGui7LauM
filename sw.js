@@ -1,4 +1,4 @@
-const CACHE_NAME = "gui7laum-v10";
+const CACHE_NAME = "gui7laum-v11";
 // Ne pas changer ce nom : il contient les téléchargements hors ligne de l'utilisateur.
 const CACHE_AUDIO_NAME = "gui7laum-audio-v1";
 
@@ -16,6 +16,7 @@ const FICHIERS_A_METTRE_EN_CACHE = [
     "./images/artistes/gui7laum-ia/Profil.png",
     "./images/pochettes/gui7laum-ia/Elle e(s)t moi.png",
     "./images/pochettes/gui7laum-ia/Elle e(s)t moi (version acoustique).png",
+    "./images/pochettes/gui7laum-ia/Elle e(s)t moi (Piano-Voix).png",
     "./images/icones/icon-192.png",
     "./images/icones/icon-512.png"
 ];

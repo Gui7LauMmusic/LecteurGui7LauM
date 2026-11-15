@@ -20,21 +20,73 @@ if (!album) {
     throw new Error("Album introuvable");
 }
 
-const lienVersion = document.getElementById("lien-version");
+/* =========================
+   NAVIGATION ENTRE VERSIONS
+   ========================= */
 
-if (idAlbum === "elle-est-moi") {
+const destinationsVersions = {
 
-    lienVersion.textContent = "🎸 Écouter la version acoustique";
-    lienVersion.href =
-        "lecteur.html?artiste=gui7laum-ia&album=elle-est-moi-acoustique";
+    "elle-est-moi": [
+        {
+            texte: "🎸 Écouter la version acoustique",
+            album: "elle-est-moi-acoustique"
+        },
+        {
+            texte: "🎹 Écouter la version piano-voix",
+            album: "elle-est-moi-piano-voix"
+        }
+    ],
 
-} else if (idAlbum === "elle-est-moi-acoustique") {
+    "elle-est-moi-acoustique": [
+        {
+            texte: "🎵 Écouter la version originale",
+            album: "elle-est-moi"
+        },
+        {
+            texte: "🎹 Écouter la version piano-voix",
+            album: "elle-est-moi-piano-voix"
+        }
+    ],
 
-    lienVersion.textContent = "🎵 Écouter la version originale";
-    lienVersion.href =
-        "lecteur.html?artiste=gui7laum-ia&album=elle-est-moi";
+    "elle-est-moi-piano-voix": [
+        {
+            texte: "🎵 Écouter la version originale",
+            album: "elle-est-moi"
+        },
+        {
+            texte: "🎸 Écouter la version acoustique",
+            album: "elle-est-moi-acoustique"
+        }
+    ]
 
-}
+};
+
+const liensVersion = [
+    document.getElementById("lien-version"),
+    document.getElementById("lien-version-2")
+];
+
+const destinations = destinationsVersions[idAlbum] || [];
+
+liensVersion.forEach((lien, index) => {
+
+    if (!lien) return;
+
+    const destination = destinations[index];
+
+    if (!destination) {
+        lien.hidden = true;
+        return;
+    }
+
+    lien.textContent = destination.texte;
+
+    lien.href =
+        `lecteur.html?artiste=${encodeURIComponent(idArtiste)}&album=${destination.album}`;
+
+    lien.hidden = false;
+
+});
 
 
 /* =========================
@@ -1545,20 +1597,17 @@ boutonParolesActuelles.addEventListener(
         const morceau =
             album.morceaux[index];
 
-        let nomFichier =
-            morceau.titre;
+        const suffixe = album.suffixeParoles || "";
 
-        if (
-            idAlbum ===
-            "elle-est-moi-acoustique"
-        ) {
+const nomFichier = morceau.titre.replace(/[?]/g, "").trim() + suffixe;
 
-            nomFichier +=
-                " (version acoustique)";
-        }
+const cheminBrut =
+    `paroles/${idArtiste}/${album.titre}/${String(index + 1).padStart(2, "0")} - ${nomFichier}.txt`;
 
-        const chemin =
-            `paroles/${idArtiste}/${album.titre}/${String(index + 1).padStart(2, "0")} - ${nomFichier}.txt`;
+const chemin = cheminBrut
+    .split("/")
+    .map(partie => encodeURIComponent(partie))
+    .join("/");
 
         try {
 

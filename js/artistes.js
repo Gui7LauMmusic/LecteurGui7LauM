@@ -26,6 +26,8 @@ const artistes = {
     {
         id: "elle-est-moi",
         titre: "Elle e(s)t moi",
+        version: "Version studio",
+        suffixeParoles: "",
         annee: "2026",
         pochette: "images/pochettes/gui7laum-ia/Elle e(s)t moi.png",
 
@@ -73,6 +75,8 @@ const artistes = {
     {
         id: "elle-est-moi-acoustique",
         titre: "Elle e(s)t moi (version acoustique)",
+        version: "Version acoustique",
+        suffixeParoles: " (version acoustique)",
         annee: "2026",
         pochette: "images/pochettes/gui7laum-ia/Elle e(s)t moi (version acoustique).png",
 
@@ -116,7 +120,61 @@ const artistes = {
                 fichier: "musique/gui7laum-ia/Elle e(s)t moi (version acoustique)/07 - Encore (version acoustique).mp3"
             }
         ]
+    },
+
+{
+        id: "elle-est-moi-piano-voix",
+        titre: "Elle e(s)t moi (Piano-voix)",
+        version: "Version piano-voix",
+        suffixeParoles: " (Piano-voix)",
+        annee: "2026",
+        pochette: "images/pochettes/gui7laum-ia/Elle e(s)t moi (Piano-Voix).png",
+
+        morceaux: [
+            {
+                titre: "Viens",
+                disponible: true,
+                fichier: "musique/gui7laum-ia/Elle e(s)t moi (Piano-voix)/01 - Viens (Piano-voix).mp3"
+            },
+            {
+                titre: "Les amoureux",
+                disponible: false,
+                date: "2026-11-22",
+                fichier: "musique/gui7laum-ia/Elle e(s)t moi (Piano-voix)/02 - Les amoureux (Piano-voix).mp3"
+            },
+            {
+                titre: "Pourquoi pas nous",
+                disponible: false,
+                date: "2026-11-29",
+                fichier: "musique/gui7laum-ia/Elle e(s)t moi (Piano-voix)/03 - Pourquoi pas nous (Piano-voix).mp3"
+            },
+            {
+                titre: "Elle e(s)t moi",
+                disponible: false,
+                date: "2026-12-06",
+                fichier: "musique/gui7laum-ia/Elle e(s)t moi (Piano-voix)/04 - Elle e(s)t moi (Piano-voix).mp3"
+            },
+            {
+                titre: "Heart song",
+                disponible: false,
+                date: "2026-12-13",
+                fichier: "musique/gui7laum-ia/Elle e(s)t moi (Piano-voix)/05 - Heart song (Piano-voix).mp3"
+            },
+            {
+                titre: "On était pas fait pour être ensemble",
+                disponible: false,
+                date: "2026-12-20",
+                fichier: "musique/gui7laum-ia/Elle e(s)t moi (Piano-voix)/06 - On était pas fait pour être ensemble (Piano-voix).mp3"
+            },
+            {
+                titre: "Encore ?",
+                disponible: false,
+                date: "2026-12-27",
+                fichier: "musique/gui7laum-ia/Elle e(s)t moi (Piano-voix)/07 - Encore (Piano-voix).mp3"
+            }
+        ]
     }
+
 ],
 
         singles: [],
