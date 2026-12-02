@@ -32,6 +32,23 @@ async function initialiserLikes() {
 
         utilisateurLikes = session.user.id;
 
+// Enregistrer automatiquement les morceaux manquants
+        const idsMorceaux = Array.from(
+            document.querySelectorAll(".bouton-like"),
+            bouton => bouton.dataset.likeId
+        ).filter(Boolean);
+
+        const resultatEnregistrement = await clientLikes.rpc(
+            "register_songs",
+            {
+                p_song_ids: idsMorceaux
+            }
+        );
+
+        if (resultatEnregistrement.error) {
+            throw resultatEnregistrement.error;
+        }
+
         const resultatChansons = await clientLikes
             .from("songs")
             .select("id, like_count");
