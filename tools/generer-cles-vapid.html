@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Générateur de clés VAPID - Gui7LauM</title>
+<style>
+body{margin:0;padding:24px;background:#111;color:#eee;font:16px Arial,sans-serif}
+main{max-width:850px;margin:auto}h1{font-size:1.6rem}p{line-height:1.5;color:#bbb}
+button{padding:12px 18px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+label{display:block;margin:20px 0 8px;font-weight:bold}
+textarea{width:100%;min-height:110px;box-sizing:border-box;padding:12px;background:#202020;color:#eee;border:1px solid #555;border-radius:8px}
+.note{color:#f3c878}.resultat{margin-top:22px;padding:18px;border:1px solid #444;border-radius:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Générer les clés des notifications Gui7LauM</h1>
+<p>Cette page génère les clés directement dans ton navigateur. La clé privée ne sera envoyée à aucun serveur : tu devras la copier toi-même dans les secrets Supabase.</p>
+<p class="note">Ne partage jamais la clé privée VAPID. Seule la clé publique sera placée dans le fichier du lecteur.</p>
+<button id="generer">Générer une nouvelle paire de clés</button>
+<div id="resultat" class="resultat" hidden>
+<label for="cle-publique">Clé publique à copier dans js/notifications-config.js</label>
+<textarea id="cle-publique" readonly></textarea>
+<button data-copy="cle-publique">Copier la clé publique</button>
+<label for="cles-privees">JSON complet à enregistrer dans le secret Supabase VAPID_KEYS</label>
+<textarea id="cles-privees" readonly></textarea>
+<button data-copy="cles-privees">Copier le JSON privé</button>
+<p>Conserve ces clés : si tu en génères de nouvelles plus tard, les abonnements existants devront être renouvelés.</p>
+</div>
+<p id="message" aria-live="polite"></p>
+</main>
+<script>
+function base64Url(bytes) {
+    let binary = "";
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+document.getElementById("generer").addEventListener("click", async () => {
+    const bouton = document.getElementById("generer");
+    const message = document.getElementById("message");
+    bouton.disabled = true;
+    message.textContent = "Génération en cours…";
+    try {
+        const paire = await crypto.subtle.generateKey(
+            { name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]
+        );
+        const publicJwk = await crypto.subtle.exportKey("jwk", paire.publicKey);
+        const privateJwk = await crypto.subtle.exportKey("jwk", paire.privateKey);
+        const publicRaw = await crypto.subtle.exportKey("raw", paire.publicKey);
+        document.getElementById("cle-publique").value = base64Url(new Uint8Array(publicRaw));
+        document.getElementById("cles-privees").value = JSON.stringify({
+            publicKey: publicJwk,
+            privateKey: privateJwk
+        });
+        document.getElementById("resultat").hidden = false;
+        message.textContent = "Clés générées. Copie-les et conserve la clé privée en lieu sûr.";
+    } catch (erreur) {
+        message.textContent = "Impossible de générer les clés dans ce navigateur : " + erreur.message;
+    } finally {
+        bouton.disabled = false;
+    }
+});
+document.querySelectorAll("[data-copy]").forEach(bouton => {
+    bouton.addEventListener("click", async () => {
+        const texte = document.getElementById(bouton.dataset.copy).value;
+        await navigator.clipboard.writeText(texte);
+        bouton.textContent = "Copié !";
+    });
+});
+</script>
+</body>
+</html>

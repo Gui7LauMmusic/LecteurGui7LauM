@@ -6,6 +6,7 @@
     <title>Gui7LauM - Artistes</title>
 
     <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="manifest.json">
 </head>
 
 <body>
@@ -14,11 +15,22 @@
 
         <h1>Mes artistes</h1>
 
+        <section id="zone-notifications" class="zone-notifications" aria-live="polite">
+            <div>
+                <strong>Reste au courant des nouveautés</strong>
+                <p>Reçois une notification lorsqu'une chanson ou une mise à jour est disponible.</p>
+            </div>
+            <button id="bouton-notifications" type="button">Recevoir les nouveautés</button>
+            <p id="statut-notifications" class="statut-notifications"></p>
+        </section>
+
         <div id="liste-artistes" class="liste-artistes"></div>
 
     </main>
 
     <script src="js/artistes.js"></script>
+    <script src="js/notifications-config.js"></script>
+    <script src="js/notifications.js"></script>
 
     <script>
         const listeArtistes = document.getElementById("liste-artistes");
@@ -41,5 +53,13 @@
         }
     </script>
 
+<script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+                    .catch(erreur => console.error("Service worker indisponible :", erreur));
+            });
+        }
+    </script>
 </body>
 </html>

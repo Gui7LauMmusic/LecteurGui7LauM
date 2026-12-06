@@ -806,3 +806,179 @@ filter: brightness(1.15);
     50% { transform: scale(1.1); background: #E53935; box-shadow: 0 0 0 15px rgba(229, 57, 53, 0); }
     100% { transform: scale(1); background: #F57C00; box-shadow: 0 0 0 0 rgba(245, 124, 0, 0); }
 }
+
+/* =========================
+   NOTIFICATIONS
+   ========================= */
+
+.zone-notifications {
+    width: min(920px, calc(100% - 32px));
+    margin: 18px auto 28px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: #1d1d1d;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    text-align: left;
+}
+
+.zone-notifications strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.zone-notifications p {
+    margin: 0;
+    color: #bdbdbd;
+    font-size: 0.9rem;
+}
+
+.zone-notifications button,
+.admin-notifications button {
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 16px;
+    background: #f0f0f0;
+    color: #111;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.zone-notifications button:disabled,
+.admin-notifications button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.zone-notifications .statut-notifications {
+    flex-basis: 100%;
+    font-size: 0.82rem;
+}
+
+.statut-notifications.erreur {
+    color: #ff9a9a;
+}
+
+.zone-notifications-lecteur {
+    margin-top: 16px;
+    margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+    .zone-notifications {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .zone-notifications button {
+        width: 100%;
+    }
+}
+
+/* =========================
+   ADMINISTRATION NOTIFICATIONS
+   ========================= */
+
+.admin-notifications {
+    width: min(900px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 32px 0 60px;
+}
+
+.admin-notifications h1 {
+    margin-bottom: 12px;
+}
+
+.admin-intro {
+    color: #bbb;
+    line-height: 1.5;
+    margin-bottom: 28px;
+}
+
+.admin-carte {
+    background: #1d1d1d;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 18px 0;
+}
+
+.admin-notifications label {
+    display: block;
+    margin: 14px 0 6px;
+    font-weight: 700;
+}
+
+.admin-notifications input,
+.admin-notifications textarea,
+.admin-notifications select {
+    width: 100%;
+    padding: 11px;
+    border-radius: 7px;
+    border: 1px solid #555;
+    background: #111;
+    color: white;
+    font: inherit;
+}
+
+.admin-notifications textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.admin-notifications button.secondaire {
+    background: #333;
+    color: white;
+    border: 1px solid #555;
+}
+
+.admin-message {
+    min-height: 22px;
+    margin: 12px 0;
+    color: #bdbdbd;
+}
+
+.admin-message.erreur {
+    color: #ff9a9a;
+}
+
+.admin-message.succes {
+    color: #9de0a8;
+}
+
+.admin-liste {
+    display: grid;
+    gap: 10px;
+}
+
+.admin-notification {
+    padding: 14px;
+    border-radius: 8px;
+    background: #292929;
+    border: 1px solid #444;
+}
+
+.admin-notification p {
+    margin: 6px 0;
+    color: #ccc;
+    overflow-wrap: anywhere;
+}
+
+.admin-notification small {
+    color: #aaa;
+}
+
+.admin-notification button {
+    margin-top: 10px;
+}

@@ -13,6 +13,15 @@
 
 <body>
 
+    <section id="zone-notifications" class="zone-notifications zone-notifications-lecteur" aria-live="polite">
+        <div>
+            <strong>Reste au courant des nouveautés</strong>
+            <p>Reçois une notification lorsqu'une chanson ou une mise à jour est disponible.</p>
+        </div>
+        <button id="bouton-notifications" type="button">Recevoir les nouveautés</button>
+        <p id="statut-notifications" class="statut-notifications"></p>
+    </section>
+
     <main class="lecteur">
 
         <a href="javascript:history.back()" class="retour retour-cache">
@@ -183,6 +192,8 @@
 <script src="js/artistes.js"></script>
 <script src="js/likes.js"></script>
 <script src="js/lecteur.js"></script>
+<script src="js/notifications-config.js"></script>
+<script src="js/notifications.js"></script>
 
     <script>
 if ("serviceWorker" in navigator) {

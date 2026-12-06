@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration des notifications - Gui7LauM</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <main class="admin-notifications">
+        <a href="index.html" class="retour">← Retour au lecteur</a>
+        <h1>Notifications Gui7LauM</h1>
+        <p class="admin-intro">Prépare les annonces, programme les sorties et consulte l'historique des notifications.</p>
+
+        <section id="connexion-admin" class="admin-carte">
+            <h2>Accès administrateur</h2>
+            <label for="jeton-admin">Clé d'administration</label>
+            <input id="jeton-admin" type="password" autocomplete="current-password" placeholder="Saisis ta clé d'administration">
+            <div class="admin-actions">
+                <button id="connexion-admin-bouton" type="button">Se connecter</button>
+            </div>
+            <p id="message-connexion" class="admin-message" role="status"></p>
+        </section>
+
+        <div id="espace-admin" hidden>
+            <section class="admin-carte">
+                <h2>Préparer une notification</h2>
+
+                <label for="type-notification">Type d'annonce</label>
+                <select id="type-notification">
+                    <option value="manual">Annonce manuelle</option>
+                    <option value="update">Mise à jour du lecteur</option>
+                    <option value="release">Sortie d'une chanson</option>
+                </select>
+
+                <div id="choix-sortie" hidden>
+                    <label for="morceau-sortie">Choisir une chanson déjà programmée dans le catalogue</label>
+                    <select id="morceau-sortie">
+                        <option value="">Choisir une chanson…</option>
+                    </select>
+                    <p class="admin-intro">La date prévue dans artistes.js sera reprise automatiquement. Tu pourras ensuite choisir l'heure.</p>
+                </div>
+
+                <label for="titre-notification">Titre de la notification</label>
+                <input id="titre-notification" maxlength="80" placeholder="Ex. : Une nouvelle chanson est disponible !">
+
+                <label for="message-notification">Message</label>
+                <textarea id="message-notification" maxlength="220" placeholder="Écris le message qui apparaîtra sur le téléphone."></textarea>
+
+                <label for="date-notification">Date et heure d'envoi</label>
+                <input id="date-notification" type="datetime-local">
+
+                <label for="lien-notification">Page à ouvrir au toucher de la notification</label>
+                <input id="lien-notification" type="text" value="lecteur.html?artiste=gui7laum-ia&album=elle-est-moi">
+
+                <div class="admin-actions">
+                    <button id="envoyer-maintenant" type="button">Envoyer maintenant</button>
+                    <button id="programmer-notification" class="secondaire" type="button">Programmer l'envoi</button>
+                </div>
+                <p id="message-formulaire" class="admin-message" role="status"></p>
+            </section>
+
+            <section class="admin-carte">
+                <div class="admin-actions" style="justify-content:space-between;align-items:center">
+                    <h2>Historique des notifications</h2>
+                    <button id="actualiser-historique" class="secondaire" type="button">Actualiser</button>
+                </div>
+                <div id="liste-notifications" class="admin-liste">
+                    <p>Chargement…</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="js/artistes.js"></script>
+    <script src="js/notifications-config.js"></script>
+    <script src="js/admin-notifications.js"></script>
+</body>
+</html>

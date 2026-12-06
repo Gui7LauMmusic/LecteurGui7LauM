@@ -1,0 +1,8 @@
+[functions.push-subscribe]
+verify_jwt = false
+
+[functions.notifications-admin]
+verify_jwt = false
+
+[functions.notifications-worker]
+verify_jwt = false
