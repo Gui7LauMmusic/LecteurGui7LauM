@@ -188,6 +188,17 @@
 
 </div>
 
+<script>
+// Ancienne adresse de démarrage des applications déjà installées :
+// on redirige uniquement l'ouverture par défaut, jamais un lien de chanson partagé.
+(function () {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get("artiste") === "gui7laum-ia" && p.get("album") === "elle-est-moi" && !p.has("morceau")) {
+        window.location.replace("artiste.html?id=gui7laum-ia");
+    }
+})();
+</script>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/artistes.js"></script>
 <script src="js/likes.js"></script>
