@@ -20,6 +20,18 @@ if (!album) {
     throw new Error("Album introuvable");
 }
 
+// Retour explicite vers le choix des versions de l'EP.
+const lienRetourVersions = document.getElementById("retour-versions");
+if (lienRetourVersions) {
+    if (album.epId) {
+        lienRetourVersions.href = `versions.html?artiste=${encodeURIComponent(idArtiste)}&ep=${encodeURIComponent(album.epId)}`;
+        lienRetourVersions.textContent = "← Retour aux versions";
+    } else {
+        lienRetourVersions.href = `artiste.html?id=${encodeURIComponent(idArtiste)}`;
+        lienRetourVersions.textContent = "← Retour à l'artiste";
+    }
+}
+
 /* =========================
    NAVIGATION ENTRE VERSIONS
    ========================= */
@@ -82,7 +94,7 @@ liensVersion.forEach((lien, index) => {
     lien.textContent = destination.texte;
 
     lien.href =
-        `lecteur.html?artiste=${encodeURIComponent(idArtiste)}&album=${destination.album}`;
+        `lecteur.html?artiste=${encodeURIComponent(idArtiste)}&album=${destination.album}&navigation=versions`;
 
     lien.hidden = false;
 
@@ -1792,6 +1804,7 @@ if (boutonPartagerAlbum) {
                 urlPartage.searchParams.delete(parametre)
             );
             urlPartage.searchParams.delete("morceau");
+            urlPartage.searchParams.set("navigation", "partage");
 
             const url = urlPartage.href;
 

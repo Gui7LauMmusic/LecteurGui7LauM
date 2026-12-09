@@ -37,7 +37,7 @@
             versions.forEach(album => {
                 const carte = document.createElement("a");
                 carte.className = "carte-sortie carte-version";
-                carte.href = "lecteur.html?artiste=" + encodeURIComponent(idArtiste) + "&album=" + encodeURIComponent(album.id);
+                carte.href = "lecteur.html?artiste=" + encodeURIComponent(idArtiste) + "&album=" + encodeURIComponent(album.id) + "&navigation=versions";
                 carte.innerHTML = `
                     <img src="${album.pochette}" alt="${album.titre}">
                     <h4>${album.version || album.titre}</h4>
