@@ -59,28 +59,45 @@
 
             if (artiste.albums.length > 0) {
 
+                // Regroupe les différentes versions d'un même EP sous une seule pochette.
+                const groupesEP = new Map();
+                artiste.albums.forEach(album => {
+                    const cle = album.epId || album.id;
+                    if (!groupesEP.has(cle)) groupesEP.set(cle, []);
+                    groupesEP.get(cle).push(album);
+                });
+
                 discographieHTML += `
-                    <h3>Albums</h3>
-                    <div class="liste-sorties">
+                    <h3>EP</h3>
+                    <div class="liste-sorties liste-ep">
                 `;
 
-                artiste.albums.forEach(album => {
-
+                groupesEP.forEach((versions, epId) => {
+                    const album = versions[0];
+                    const titreEP = epId === "elle-est-moi" ? "Elle e(s)t moi" : album.titre;
                     discographieHTML += `
-                        <a class="carte-sortie" href="lecteur.html?artiste=${idArtiste}&album=${album.id}">
-                            <img src="${album.pochette}" alt="${album.titre}">
-                            <h4>${album.titre}</h4>
+                        <a class="carte-sortie carte-ep" href="versions.html?artiste=${encodeURIComponent(idArtiste)}&ep=${encodeURIComponent(epId)}">
+                            <img src="${album.pochette}" alt="Pochette de l'EP ${titreEP}">
+                            <h4>${titreEP}</h4>
                             <p>${album.annee}</p>
                         </a>
                     `;
-
                 });
+
+                // Emplacement réservé au deuxième EP de Gui7LauM IA.
+                if (idArtiste === "gui7laum-ia") {
+                    discographieHTML += `
+                        <div class="carte-sortie carte-ep carte-prochainement" aria-label="Deuxième EP prochainement">
+                            <span>PROCHAINEMENT</span>
+                        </div>
+                    `;
+                }
 
                 discographieHTML += `</div>`;
 
             } else {
 
-                discographieHTML += `<p>Aucun album pour le moment.</p>`;
+                discographieHTML += `<h3>EP</h3><p>Aucun EP pour le moment.</p>`;
 
             }
 

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choisir une version - Gui7LauM</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <main class="fiche-artiste page-versions">
+        <a id="retour-artiste" href="index.html" class="retour">← Retour</a>
+        <h1 id="titre-ep">Choisir une version</h1>
+        <p class="intro-versions">Choisis l'univers que tu souhaites écouter.</p>
+        <section id="liste-versions" class="liste-sorties liste-versions" aria-label="Versions disponibles"></section>
+    </main>
+
+    <script src="js/artistes.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const idArtiste = params.get("artiste");
+        const epId = params.get("ep");
+        const artiste = artistes[idArtiste];
+        const versions = artiste?.albums?.filter(album => (album.epId || album.id) === epId) || [];
+
+        if (!artiste || versions.length === 0) {
+            document.getElementById("titre-ep").textContent = "EP introuvable";
+            document.querySelector(".intro-versions").textContent = "Cet EP n'est pas disponible.";
+        } else {
+            const titre = epId === "elle-est-moi" ? "Elle e(s)t moi" : versions[0].titre;
+            document.title = titre + " - Choisir une version";
+            document.getElementById("titre-ep").textContent = titre;
+            document.getElementById("retour-artiste").href = "artiste.html?id=" + encodeURIComponent(idArtiste);
+            document.getElementById("retour-artiste").textContent = "← Retour aux EP";
+
+            const liste = document.getElementById("liste-versions");
+            versions.forEach(album => {
+                const carte = document.createElement("a");
+                carte.className = "carte-sortie carte-version";
+                carte.href = "lecteur.html?artiste=" + encodeURIComponent(idArtiste) + "&album=" + encodeURIComponent(album.id);
+                carte.innerHTML = `
+                    <img src="${album.pochette}" alt="${album.titre}">
+                    <h4>${album.version || album.titre}</h4>
+                `;
+                liste.appendChild(carte);
+            });
+        }
+
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+                    .catch(erreur => console.error("Service worker indisponible :", erreur));
+            });
+        }
+    </script>
+</body>
+</html>

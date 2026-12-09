@@ -25,6 +25,7 @@ const artistes = {
         albums: [
     {
         id: "elle-est-moi",
+        epId: "elle-est-moi",
         titre: "Elle e(s)t moi",
         version: "Version studio",
         suffixeParoles: "",
@@ -74,6 +75,7 @@ const artistes = {
 
     {
         id: "elle-est-moi-acoustique",
+        epId: "elle-est-moi",
         titre: "Elle e(s)t moi (version acoustique)",
         version: "Version acoustique",
         suffixeParoles: " (version acoustique)",
@@ -124,6 +126,7 @@ const artistes = {
 
 {
         id: "elle-est-moi-piano-voix",
+        epId: "elle-est-moi",
         titre: "Elle e(s)t moi (Piano-voix)",
         version: "Version piano-voix",
         suffixeParoles: " (Piano-voix)",
