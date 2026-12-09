@@ -879,6 +879,41 @@ filter: brightness(1.15);
     }
 }
 
+
+/* Présentation discrète lorsque l'utilisateur est déjà abonné. */
+.zone-notifications-lecteur.notifications-abonne {
+    width: min(920px, calc(100% - 32px));
+    margin: 24px auto 28px;
+    padding: 10px 14px;
+    gap: 10px 16px;
+    background: #171717;
+    border-color: #303030;
+    border-radius: 10px;
+}
+.zone-notifications-lecteur.notifications-abonne > div {
+    flex: 1 1 220px;
+}
+.zone-notifications-lecteur.notifications-abonne strong {
+    margin-bottom: 2px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+.zone-notifications-lecteur.notifications-abonne p {
+    font-size: 0.8rem;
+}
+.zone-notifications-lecteur.notifications-abonne button {
+    padding: 7px 10px;
+    background: transparent;
+    color: #bdbdbd;
+    border: 1px solid #444;
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+.zone-notifications-lecteur.notifications-abonne .statut-notifications {
+    flex-basis: 100%;
+    font-size: 0.78rem;
+}
+
 /* =========================
    ADMINISTRATION NOTIFICATIONS
    ========================= */

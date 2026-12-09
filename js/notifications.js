@@ -3,14 +3,35 @@
     const zone = document.getElementById("zone-notifications");
     const bouton = document.getElementById("bouton-notifications");
     const statut = document.getElementById("statut-notifications");
+    const main = document.querySelector("main.lecteur");
 
-    if (!config || !zone || !bouton || !statut) return;
+    if (!config || !zone || !bouton || !statut || !main) return;
 
     const urlFonction = `${config.supabaseUrl}/functions/v1/push-subscribe`;
+    const titre = zone.querySelector("strong");
+    const description = zone.querySelector("div p");
+    const texteInvitation = "Reste au courant des nouveautés";
+    const descriptionInvitation = "Reçois une notification lorsqu'une chanson ou une mise à jour est disponible.";
 
     function afficherStatut(message, erreur = false) {
         statut.textContent = message;
         statut.classList.toggle("erreur", erreur);
+    }
+
+    function afficherInvitation() {
+        zone.classList.remove("notifications-abonne");
+        document.body.insertBefore(zone, main);
+        titre.textContent = texteInvitation;
+        description.textContent = descriptionInvitation;
+        bouton.textContent = "Recevoir les nouveautés";
+    }
+
+    function afficherAbonnement() {
+        zone.classList.add("notifications-abonne");
+        main.appendChild(zone);
+        titre.textContent = "Notifications activées";
+        description.textContent = "Tu es abonné aux nouveautés Gui7LauM.";
+        bouton.textContent = "Désactiver";
     }
 
     async function obtenirClePublique() {
@@ -57,7 +78,7 @@
         if (!("serviceWorker" in navigator) ||
             !("PushManager" in window) ||
             !("Notification" in window)) {
-            zone.hidden = false;
+            afficherInvitation();
             bouton.disabled = true;
             bouton.textContent = "Notifications non disponibles";
             afficherStatut("Ce navigateur ne permet pas les notifications push.");
@@ -70,20 +91,21 @@
             const subscription = await registration.pushManager.getSubscription();
 
             if (subscription && Notification.permission === "granted") {
-                bouton.disabled = false;
-                bouton.textContent = "Désactiver les notifications";
-                afficherStatut("Tu es abonné aux nouveautés Gui7LauM.");
-            } else if (Notification.permission === "denied") {
-                bouton.disabled = true;
-                bouton.textContent = "Notifications bloquées";
-                afficherStatut("Tu peux modifier cette autorisation dans les réglages du navigateur.");
-            } else {
-                bouton.disabled = false;
-                bouton.textContent = "Recevoir les nouveautés";
+                afficherAbonnement();
                 afficherStatut("");
+                bouton.disabled = false;
+            } else {
+                afficherInvitation();
+                bouton.disabled = Notification.permission === "denied";
+                afficherStatut(
+                    Notification.permission === "denied"
+                        ? "Les notifications sont bloquées dans les autorisations du navigateur."
+                        : ""
+                );
             }
         } catch (erreur) {
             console.warn("État des notifications indisponible :", erreur);
+            afficherInvitation();
             bouton.disabled = true;
             bouton.textContent = "Notifications en préparation";
             afficherStatut(erreur.message || "Le service de notifications n'est pas encore configuré.");
@@ -101,8 +123,9 @@
                 if (abonnementExistant) {
                     await envoyerAbonnement("unsubscribe", abonnementExistant);
                     await abonnementExistant.unsubscribe();
+                    afficherInvitation();
                     afficherStatut("Tu ne recevras plus les notifications Gui7LauM.");
-                    bouton.textContent = "Recevoir les nouveautés";
+                    bouton.disabled = false;
                     return;
                 }
             }
@@ -121,8 +144,8 @@
             });
 
             await envoyerAbonnement("subscribe", subscription);
+            afficherAbonnement();
             afficherStatut("C'est activé ! Tu recevras les prochaines nouveautés.");
-            bouton.textContent = "Désactiver les notifications";
         } catch (erreur) {
             console.error("Activation des notifications impossible :", erreur);
             afficherStatut(erreur.message || "Impossible d'activer les notifications.", true);
