@@ -3,9 +3,9 @@
     const zone = document.getElementById("zone-notifications");
     const bouton = document.getElementById("bouton-notifications");
     const statut = document.getElementById("statut-notifications");
-    const main = document.querySelector("main.lecteur");
+    const main = document.querySelector("main.lecteur") || document.querySelector("main");
 
-    if (!config || !zone || !bouton || !statut || !main) return;
+    if (!config || !zone || !bouton || !statut) return;
 
     const urlFonction = `${config.supabaseUrl}/functions/v1/push-subscribe`;
     const titre = zone.querySelector("strong");
@@ -20,7 +20,8 @@
 
     function afficherInvitation() {
         zone.classList.remove("notifications-abonne");
-        document.body.insertBefore(zone, main);
+        if (main) document.body.insertBefore(zone, main);
+        else document.body.prepend(zone);
         titre.textContent = texteInvitation;
         description.textContent = descriptionInvitation;
         bouton.textContent = "Recevoir les nouveautés";
@@ -28,7 +29,11 @@
 
     function afficherAbonnement() {
         zone.classList.add("notifications-abonne");
-        main.appendChild(zone);
+        if (document.querySelector("main.lecteur")) {
+            document.querySelector("main.lecteur").appendChild(zone);
+        } else {
+            document.body.appendChild(zone);
+        }
         titre.textContent = "Notifications activées";
         description.textContent = "Tu es abonné aux nouveautés Gui7LauM.";
         bouton.textContent = "Désactiver";

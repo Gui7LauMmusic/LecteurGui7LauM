@@ -948,6 +948,11 @@ filter: brightness(1.15);
     margin-bottom: 0;
 }
 
+/* La zone d’abonnement est commune à l’accueil, aux versions et au lecteur. */
+body > .zone-notifications-lecteur.notifications-abonne {
+    margin: 24px auto 28px;
+}
+
 @media (max-width: 600px) {
     .zone-notifications {
         align-items: stretch;

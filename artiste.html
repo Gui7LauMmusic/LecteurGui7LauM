@@ -9,12 +9,23 @@
     <link rel="manifest" href="manifest.json">
 </head>
 <body>
+    <section id="zone-notifications" class="zone-notifications zone-notifications-lecteur" aria-live="polite">
+        <div>
+            <strong>Reste au courant des nouveautés</strong>
+            <p>Reçois une notification lorsqu'une chanson ou une mise à jour est disponible.</p>
+        </div>
+        <button id="bouton-notifications" type="button">Recevoir les nouveautés</button>
+        <p id="statut-notifications" class="statut-notifications"></p>
+    </section>
+
     <main class="fiche-artiste page-accueil-ep">
         <section id="presentation" class="presentation-accueil"></section>
         <section id="discographie" class="discographie-accueil" aria-label="EP"></section>
     </main>
 
     <script src="js/artistes.js"></script>
+    <script src="js/notifications-config.js"></script>
+    <script src="js/notifications.js"></script>
     <script>
         const params = new URLSearchParams(window.location.search);
         const idArtiste = params.get("id") || "gui7laum-ia";
