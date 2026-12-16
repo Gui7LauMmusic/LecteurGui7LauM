@@ -2016,9 +2016,33 @@ async function initialiserLecteur() {
             index < album.morceaux.length &&
             estDisponible(album.morceaux[index])
         ) {
-            await jouerMorceau(index);
+            // Un lien de partage sélectionne le titre sans lancer la lecture automatiquement.
+            let positionEnregistree = 0;
+            try {
+                const valeur = Number(localStorage.getItem("dernierePosition_" + idAlbum));
+                if (Number.isFinite(valeur) && valeur > 0) positionEnregistree = valeur;
+            } catch (_) {}
+            await chargerMorceauSansLecture(index, positionEnregistree);
+            const action = parametres.get("miniAction");
+            if (action === "play") audio.play().catch(erreur => console.warn("Lecture impossible :", erreur));
+            else if (action === "next") setTimeout(() => jouerSuivant(), 0);
+            else if (action === "previous") setTimeout(() => boutonPrecedent.click(), 0);
             return;
         }
+    }
+
+    // En consultant un autre album, on ne remplace jamais le morceau global
+    // déjà chargé : la navigation ne doit pas interrompre l'écoute.
+    if (audio.src && audio.dataset.albumId && audio.dataset.albumId !== idAlbum) {
+        const action = parametres.get("miniAction");
+        if (action) {
+            const indexCourant = Number(audio.dataset.trackIndex);
+            if (Number.isInteger(indexCourant) && indexCourant >= 0 && indexCourant < album.morceaux.length) {
+                morceauActuel = indexCourant;
+                setTimeout(() => action === "next" ? jouerSuivant() : boutonPrecedent.click(), 0);
+            }
+        }
+        return;
     }
 
     let indexReprise = -1;
@@ -2049,6 +2073,10 @@ async function initialiserLecteur() {
 
     if (indexReprise !== -1) {
         await chargerMorceauSansLecture(indexReprise, positionReprise);
+        const action = parametres.get("miniAction");
+        if (action === "play") audio.play().catch(erreur => console.warn("Lecture impossible :", erreur));
+        else if (action === "next") setTimeout(() => jouerSuivant(), 0);
+        else if (action === "previous") setTimeout(() => boutonPrecedent.click(), 0);
     }
 }
 
