@@ -112,7 +112,29 @@ const morceauActuelElement = document.getElementById("morceau-actuel");
 const pochette = document.getElementById("pochette");
 const listeMorceaux = document.getElementById("liste-morceaux");
 
-const audio = document.getElementById("audio");
+// L'élément audio appartient à l'application hôte lorsqu'elle est ouverte
+// dans le shell. Il survit ainsi aux changements de page dans l'iframe.
+const audio = (window.parent !== window && window.parent.document.getElementById("audio-global"))
+    ? window.parent.document.getElementById("audio-global")
+    : document.getElementById("audio");
+const audioListenersController = new AbortController();
+
+function publierEtatMiniLecteur(index = morceauActuel) {
+    if (window.parent === window || !window.parent.postMessage || index < 0 || !album.morceaux[index]) return;
+    const morceau = album.morceaux[index];
+    window.parent.postMessage({
+        type: "gui7laum-player-track",
+        track: {
+            artisteId: idArtiste,
+            albumId: idAlbum,
+            index,
+            artiste: artiste.nom,
+            album: album.titre,
+            titre: morceau.titre,
+            pochette: album.pochette
+        }
+    }, window.location.origin);
+}
 
 const boutonLecturePause = document.getElementById("lecture-pause");
 const boutonStop = document.getElementById("stop");
@@ -143,7 +165,12 @@ const boutonMuet = document.getElementById("muet");
 
 let morceauActuel = -1;
 
-let modeAleatoire = false;
+const memeAlbumDejaCharge = audio.dataset.albumId === idAlbum;
+if (!memeAlbumDejaCharge) {
+    delete audio.dataset.modeAleatoire;
+    delete audio.dataset.modeRepetition;
+}
+let modeAleatoire = memeAlbumDejaCharge && audio.dataset.modeAleatoire === "true";
 let ordreAleatoire = [];
 let positionAleatoire = -1;
 
@@ -158,7 +185,9 @@ function sauvegarderProgression() {
     }
 }
 
-let modeRepetition = "aucun";
+let modeRepetition = memeAlbumDejaCharge
+    ? (audio.dataset.modeRepetition || "aucun")
+    : "aucun";
 
 let volumeAvantMuet = 1;
 
@@ -212,7 +241,6 @@ artisteActuel.textContent = artiste.nom;
 pochette.src = album.pochette;
 pochette.alt = album.titre;
 
-audio.volume = 1;
 
 
 /* =========================
@@ -857,6 +885,10 @@ async function jouerMorceau(index, conserverOrdreAleatoire = false) {
                 morceau.fichier;
         }
 
+        audio.dataset.albumId = idAlbum;
+        audio.dataset.trackIndex = String(index);
+        audio.dataset.artistId = idArtiste;
+        publierEtatMiniLecteur(index);
         audio.load();
 
         try {
@@ -1064,6 +1096,7 @@ function jouerSuivant() {
 
 boutonAleatoire.addEventListener("click", () => {
     modeAleatoire = !modeAleatoire;
+    audio.dataset.modeAleatoire = String(modeAleatoire);
 
     boutonAleatoire.classList.toggle("actif", modeAleatoire);
     boutonAleatoire.innerHTML = modeAleatoire ? `
@@ -1185,39 +1218,62 @@ boutonRepetition.addEventListener(
             boutonRepetition.title =
                 "Répétition désactivée";
         }
+        audio.dataset.modeRepetition = modeRepetition;
     }
 );
+
+// Restaure visuellement les modes conservés par le lecteur global.
+if (modeAleatoire) {
+    boutonAleatoire.classList.add("actif");
+    boutonAleatoire.innerHTML = `
+        <svg viewBox="0 0 24 24" class="icone-commande">
+            <path d="M3 7h2c5 0 7 10 12 10h4"/>
+            <path d="M17 13l4 4-4 4"/>
+            <path d="M3 17h2c2 0 3.5-2 5-4"/>
+            <path d="M14 7c1-1 2-2 3-2h4"/>
+            <path d="M17 1l4 4-4 4"/>
+        </svg>`;
+}
+if (modeRepetition === "titre") {
+    boutonRepetition.classList.add("actif");
+    boutonRepetition.title = "Répéter le titre";
+    boutonRepetition.innerHTML = `<svg viewBox="0 0 24 24" class="icone-commande"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/><text x="12" y="15" text-anchor="middle">1</text></svg>`;
+} else if (modeRepetition === "liste") {
+    boutonRepetition.classList.add("repetition-liste");
+    boutonRepetition.title = "Répéter l'album";
+    boutonRepetition.innerHTML = `<svg viewBox="0 0 24 24" class="icone-commande"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>`;
+}
 
 
 /* =========================
    FIN DU MORCEAU
    ========================= */
 
-audio.addEventListener(
-    "ended",
-    () => {
-        try {
-            if (idAlbum) {
-                localStorage.setItem("dernierMorceau_" + idAlbum, String(morceauActuel));
-                localStorage.setItem("dernierePosition_" + idAlbum, "0");
-            }
-        } catch (erreur) {
-            console.warn("Impossible de sauvegarder la fin du morceau :", erreur);
+// Le gestionnaire de fin reste actif lorsque l'écran change : il permet
+// à l'album de continuer à enchaîner les titres depuis le mini-lecteur.
+// Il est remplacé proprement si l'utilisateur rouvre un autre écran album.
+if (audio._gui7laumEndedHandler) {
+    audio.removeEventListener("ended", audio._gui7laumEndedHandler);
+}
+audio._gui7laumEndedHandler = () => {
+    try {
+        if (idAlbum) {
+            localStorage.setItem("dernierMorceau_" + idAlbum, String(morceauActuel));
+            localStorage.setItem("dernierePosition_" + idAlbum, "0");
         }
-
-        if (
-            modeRepetition === "titre"
-        ) {
-
-            audio.currentTime = 0;
-            audio.play();
-
-            return;
-        }
-
-        jouerSuivant();
+    } catch (erreur) {
+        console.warn("Impossible de sauvegarder la fin du morceau :", erreur);
     }
-);
+
+    if (modeRepetition === "titre") {
+        audio.currentTime = 0;
+        audio.play();
+        return;
+    }
+
+    jouerSuivant();
+};
+audio.addEventListener("ended", audio._gui7laumEndedHandler);
 
 
 /* =========================
@@ -1227,9 +1283,12 @@ audio.addEventListener(
 audio.addEventListener("timeupdate", () => {
     mettreAJourProgression();
     sauvegarderProgression();
-});
+}, { signal: audioListenersController.signal });
 
-window.addEventListener("pagehide", sauvegarderProgression);
+window.addEventListener("pagehide", () => {
+    sauvegarderProgression();
+    audioListenersController.abort();
+}, { once: true });
 
 
 function mettreAJourProgression() {
@@ -1428,7 +1487,8 @@ audio.addEventListener(
                     animerDisque
                 );
         }
-    }
+    },
+    { signal: audioListenersController.signal }
 );
 
 
@@ -1443,7 +1503,8 @@ audio.addEventListener(
             "Lecture";
 
         rotationEnCours = false;
-    }
+    },
+    { signal: audioListenersController.signal }
 );
 
 
@@ -1459,7 +1520,8 @@ audio.addEventListener(
             formaterTemps(
                 audio.duration
             );
-    }
+    },
+    { signal: audioListenersController.signal }
 );
 
 
@@ -1881,6 +1943,16 @@ async function chargerMorceauSansLecture(index, positionInitiale = 0) {
     morceauActuelElement.textContent = morceau.titre;
     boutonParolesActuelles.dataset.index = index;
 
+    // Si le morceau est déjà chargé dans le lecteur global, ne pas le
+    // recharger : sa lecture et sa position doivent rester intactes.
+    if (audio.dataset.albumId === idAlbum &&
+        audio.dataset.trackIndex === String(index) && audio.src) {
+        publierEtatMiniLecteur(index);
+        mettreAJourSelection();
+        mettreAJourProgression();
+        return true;
+    }
+
     try {
         const cache = await caches.open(CACHE_AUDIO_NAME);
         const fichierEnCache = await cache.match(morceau.fichier);
@@ -1896,6 +1968,10 @@ async function chargerMorceauSansLecture(index, positionInitiale = 0) {
         } else {
             audio.src = morceau.fichier;
         }
+        audio.dataset.albumId = idAlbum;
+        audio.dataset.trackIndex = String(index);
+        audio.dataset.artistId = idArtiste;
+        publierEtatMiniLecteur(index);
 
         if (positionInitiale > 0) {
             const restaurerPosition = () => {
@@ -1908,7 +1984,10 @@ async function chargerMorceauSansLecture(index, positionInitiale = 0) {
                 sauvegarderProgression();
             };
 
-            audio.addEventListener("loadedmetadata", restaurerPosition, { once: true });
+            audio.addEventListener("loadedmetadata", restaurerPosition, {
+                once: true,
+                signal: audioListenersController.signal
+            });
             audio.load();
             if (audio.readyState >= 1) restaurerPosition();
         } else {

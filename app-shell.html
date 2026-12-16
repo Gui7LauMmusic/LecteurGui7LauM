@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111111">
+    <title>Gui7LauM Music</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * { box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; margin: 0; background: #111; color: #fff; font-family: Arial, sans-serif; }
+        body { display: flex; flex-direction: column; overflow: hidden; }
+        #contenu { display: block; width: 100%; flex: 1 1 auto; min-height: 0; border: 0; background: #111; }
+        #mini-lecteur { display: none; flex: 0 0 auto; min-height: 76px; padding: 10px 16px; gap: 12px; align-items: center; background: #1b1b1b; border-top: 1px solid #383838; box-shadow: 0 -4px 18px rgba(0,0,0,.25); }
+        #mini-lecteur.visible { display: flex; }
+        #mini-pochette { width: 52px; height: 52px; flex: 0 0 52px; object-fit: cover; border-radius: 7px; background: #303030; }
+        #mini-infos { min-width: 0; flex: 1; cursor: pointer; }
+        #mini-titre { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; }
+        #mini-sous-titre { display: block; margin-top: 4px; color: #aaa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+        #mini-progression { width: 100%; height: 3px; margin-top: 7px; overflow: hidden; background: #444; border-radius: 4px; }
+        #mini-progression > span { display: block; width: 0; height: 100%; background: #eee; }
+        #mini-lecture { width: 44px; height: 44px; flex: 0 0 44px; border: 0; border-radius: 50%; background: #f2f2f2; color: #111; font-size: 19px; cursor: pointer; }
+        @media (max-width: 480px) { #mini-lecteur { min-height: 70px; padding: 8px 12px; } #mini-pochette { width: 46px; height: 46px; flex-basis: 46px; } }
+    </style>
+</head>
+<body>
+    <iframe id="contenu" title="Gui7LauM Music" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture; web-share"></iframe>
+    <section id="mini-lecteur" aria-label="Mini-lecteur">
+        <img id="mini-pochette" alt="Pochette du morceau">
+        <div id="mini-infos" role="button" tabindex="0" aria-label="Ouvrir le lecteur complet">
+            <span id="mini-titre">Aucun morceau sélectionné</span>
+            <span id="mini-sous-titre">Gui7LauM</span>
+            <div id="mini-progression"><span></span></div>
+        </div>
+        <button id="mini-lecture" type="button" aria-label="Lecture">▶</button>
+    </section>
+    <audio id="audio-global" preload="none"></audio>
+    <script>
+    (() => {
+        const params = new URLSearchParams(location.search);
+        const route = params.get('page') || 'artiste.html?id=gui7laum-ia';
+        const frame = document.getElementById('contenu');
+        const audio = document.getElementById('audio-global');
+        const mini = document.getElementById('mini-lecteur');
+        const titre = document.getElementById('mini-titre');
+        const sousTitre = document.getElementById('mini-sous-titre');
+        const pochette = document.getElementById('mini-pochette');
+        const bouton = document.getElementById('mini-lecture');
+        const progression = document.querySelector('#mini-progression span');
+        let morceau = null;
+
+        function routeSecurisee(valeur) {
+            try {
+                const url = new URL(valeur, location.href);
+                const base = new URL('.', location.href);
+                if (url.origin !== location.origin || !url.pathname.startsWith(base.pathname)) return 'artiste.html?id=gui7laum-ia';
+                return url.href;
+            } catch (_) { return 'artiste.html?id=gui7laum-ia'; }
+        }
+
+        frame.src = routeSecurisee(route);
+
+        function afficherMini() {
+            let estPageLecteur = false;
+            try { estPageLecteur = /\blecteur\.html$/i.test(new URL(frame.contentWindow.location.href).pathname); } catch (_) {}
+            mini.classList.toggle('visible', !!morceau && !estPageLecteur);
+        }
+
+        function mettreAJourBouton() {
+            bouton.textContent = audio.paused ? '▶' : 'Ⅱ';
+            bouton.setAttribute('aria-label', audio.paused ? 'Lecture' : 'Pause');
+        }
+
+        function mettreAJourProgression() {
+            const pct = Number.isFinite(audio.duration) && audio.duration > 0 ? (audio.currentTime / audio.duration) * 100 : 0;
+            progression.style.width = Math.max(0, Math.min(100, pct)) + '%';
+        }
+
+        window.addEventListener('message', event => {
+            if (event.origin !== location.origin || event.data?.type !== 'gui7laum-player-track') return;
+            morceau = event.data.track || null;
+            if (morceau) {
+                titre.textContent = morceau.titre || 'Lecture en cours';
+                sousTitre.textContent = [morceau.artiste, morceau.album].filter(Boolean).join(' · ');
+                if (morceau.pochette) pochette.src = morceau.pochette;
+                audio.dataset.albumId = morceau.albumId || '';
+                audio.dataset.trackIndex = String(morceau.index ?? '');
+                audio.dataset.artistId = morceau.artisteId || '';
+            }
+            afficherMini();
+        });
+
+        // Une notification peut demander une nouvelle page sans détruire
+        // l'application hôte ni interrompre la musique en cours.
+        window.addEventListener('message', event => {
+            if (event.origin !== location.origin || event.data?.type !== 'gui7laum-navigate') return;
+            frame.src = routeSecurisee(event.data.url || 'index.html');
+        });
+
+        frame.addEventListener('load', () => {
+            afficherMini();
+            try {
+                const page = new URL(frame.contentWindow.location.href);
+                const base = new URL('.', location.href);
+                const routeActuelle = page.pathname.slice(base.pathname.length) + page.search + page.hash;
+                const adresseShell = new URL(location.href);
+                adresseShell.searchParams.set('page', routeActuelle || 'index.html');
+                history.replaceState({ page: routeActuelle }, '', adresseShell.href);
+            } catch (_) {}
+        });
+        bouton.addEventListener('click', () => {
+            if (!morceau) return;
+            if (audio.paused) audio.play().catch(erreur => console.warn('Lecture impossible :', erreur));
+            else audio.pause();
+        });
+        function ouvrirLecteur() {
+            if (!morceau?.artisteId || !morceau?.albumId) return;
+            frame.src = 'lecteur.html?artiste=' + encodeURIComponent(morceau.artisteId) + '&album=' + encodeURIComponent(morceau.albumId) + '&navigation=versions';
+        }
+        document.getElementById('mini-infos').addEventListener('click', ouvrirLecteur);
+        document.getElementById('mini-infos').addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); ouvrirLecteur(); } });
+        audio.addEventListener('play', mettreAJourBouton);
+        audio.addEventListener('pause', mettreAJourBouton);
+        audio.addEventListener('timeupdate', () => {
+            mettreAJourProgression();
+            const albumId = audio.dataset.albumId;
+            const index = audio.dataset.trackIndex;
+            if (albumId && index !== undefined && Number.isFinite(audio.currentTime)) {
+                try {
+                    localStorage.setItem('dernierMorceau_' + albumId, String(index));
+                    localStorage.setItem('dernierePosition_' + albumId, String(audio.currentTime));
+                } catch (_) {}
+            }
+        });
+        audio.addEventListener('loadedmetadata', mettreAJourProgression);
+        mettreAJourBouton();
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(e => console.warn('Service worker indisponible :', e)));
+        }
+    })();
+    </script>
+</body>
+</html>

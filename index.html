@@ -7,6 +7,20 @@
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="manifest" href="manifest.json">
+    <script>
+    // Les pages du lecteur sont affichées dans un cadre persistant afin de
+    // conserver le même élément audio pendant les changements de page.
+    (function () {
+        if (window === window.top) {
+            const chemin = window.location.pathname;
+            const fichier = chemin.endsWith("/") ? "index.html" : chemin.split("/").pop();
+            const route = fichier + window.location.search + window.location.hash;
+            const shell = new URL("app-shell.html", window.location.href);
+            shell.searchParams.set("page", route);
+            window.location.replace(shell.href);
+        }
+    })();
+    </script>
 </head>
 
 <body>

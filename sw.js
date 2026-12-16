@@ -1,10 +1,11 @@
-const CACHE_NAME = "gui7laum-v18";
+const CACHE_NAME = "gui7laum-v19";
 // Ne pas changer ce nom : il contient les téléchargements hors ligne de l'utilisateur.
 const CACHE_AUDIO_NAME = "gui7laum-audio-v1";
 
 const FICHIERS_A_METTRE_EN_CACHE = [
     "./",
     "./index.html",
+    "./app-shell.html",
     "./artiste.html",
     "./versions.html",
     "./lecteur.html",
@@ -120,7 +121,12 @@ self.addEventListener("notificationclick", event => {
         });
 
         for (const fenetre of fenetres) {
-            if (new URL(fenetre.url).origin === destination.origin) {
+            const urlFenetre = new URL(fenetre.url);
+            if (urlFenetre.origin === destination.origin) {
+                if (urlFenetre.pathname.endsWith("/app-shell.html")) {
+                    fenetre.postMessage({ type: "gui7laum-navigate", url: destination.href });
+                    return fenetre.focus();
+                }
                 await fenetre.navigate(destination.href);
                 return fenetre.focus();
             }
