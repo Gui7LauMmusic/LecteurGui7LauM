@@ -40,7 +40,7 @@
             <button id="mini-suivant" type="button" aria-label="Titre suivant">⏭</button>
         </div>
     </section>
-    <audio id="audio-global" preload="none"></audio>
+    <audio id="audio-global" preload="metadata"></audio>
     <script src="js/artistes.js"></script>
     <script>
     (() => {
@@ -64,17 +64,48 @@
                 const index = Number(localStorage.getItem('gui7laum_dernier_index'));
                 const artiste = artistesData[artisteId];
                 const album = artiste?.albums?.find(a => a.id === albumId);
-                const titre = album?.morceaux?.[index];
-                if (!artiste || !album || !titre || !titre.disponible) return;
-                morceau = { artisteId, albumId, index, artiste: artiste.nom, album: album.titre, titre: titre.titre, pochette: album.pochette };
-                titreEl.textContent = morceau.titre;
+                const track = album?.morceaux?.[index];
+                if (!artiste || !album || !track || !track.disponible || !track.fichier) return;
+
+                morceau = {
+                    artisteId, albumId, index,
+                    artiste: artiste.nom,
+                    album: album.titre,
+                    titre: track.titre,
+                    pochette: album.pochette
+                };
+                titre.textContent = morceau.titre;
                 sousTitre.textContent = [morceau.artiste, morceau.album].filter(Boolean).join(' · ');
                 if (morceau.pochette) pochette.src = morceau.pochette;
+
                 audio.dataset.albumId = albumId;
                 audio.dataset.trackIndex = String(index);
                 audio.dataset.artistId = artisteId;
-                const position = Number(localStorage.getItem('gui7laum_derniere_position')) || 0;
-                audio.dataset.restorePosition = String(position);
+
+                // Recharge le dernier titre en pause, sans jamais lancer la lecture.
+                const source = new URL(track.fichier, location.href).href;
+                const sourceModifiee = !audio.src || audio.src !== source;
+                const position = Math.max(0, Number(localStorage.getItem('gui7laum_derniere_position')) || 0);
+                const restaurer = () => {
+                    if (audio.dataset.albumId !== albumId || audio.dataset.trackIndex !== String(index)) {
+                        audio.removeEventListener('loadedmetadata', restaurer);
+                        return;
+                    }
+                    if (position > 0 && Number.isFinite(audio.duration) && audio.duration > 0) {
+                        audio.currentTime = Math.min(position, Math.max(0, audio.duration - 0.5));
+                    }
+                    mettreAJourProgression();
+                    audio.removeEventListener('loadedmetadata', restaurer);
+                };
+                if (sourceModifiee) {
+                    audio.addEventListener('loadedmetadata', restaurer);
+                    audio.src = source;
+                    audio.load();
+                } else if (audio.readyState >= 1) {
+                    restaurer();
+                } else {
+                    audio.addEventListener('loadedmetadata', restaurer);
+                }
                 afficherMini();
             } catch (_) {}
         }
@@ -156,22 +187,69 @@
         }
         document.getElementById('mini-infos').addEventListener('click', ouvrirLecteur);
         document.getElementById('mini-infos').addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); ouvrirLecteur(); } });
-        function actionMini(action) {
+        function chargerTitreMini(action) {
             if (!morceau?.artisteId || !morceau?.albumId) return;
-            let url;
-            try { url = new URL(frame.contentWindow.location.href); } catch (_) { url = new URL('lecteur.html', location.href); }
-            if (!/\blecteur\.html$/i.test(url.pathname) || url.searchParams.get('album') !== morceau.albumId) {
-                url = new URL('lecteur.html', location.href);
-                url.searchParams.set('artiste', morceau.artisteId);
-                url.searchParams.set('album', morceau.albumId);
-                url.searchParams.set('navigation', 'versions');
+
+            const artiste = artistesData[morceau.artisteId];
+            const album = artiste?.albums?.find(a => a.id === morceau.albumId);
+            if (!album?.morceaux?.length) return;
+
+            let index = morceau.index + (action === 'next' ? 1 : -1);
+            while (index >= 0 && index < album.morceaux.length && !album.morceaux[index]?.disponible) {
+                index += action === 'next' ? 1 : -1;
             }
-            url.searchParams.set('miniAction', action);
-            url.searchParams.set('morceau', String(morceau.index));
-            frame.src = routeSecurisee(url.href);
+            // Les boutons restent dans l'album courant. La file d'attente multi-albums
+            // sera ajoutée séparément ; aucune navigation forcée n'est déclenchée ici.
+            if (index < 0 || index >= album.morceaux.length) return;
+
+            const track = album.morceaux[index];
+            morceau = {
+                artisteId: morceau.artisteId,
+                albumId: morceau.albumId,
+                index,
+                artiste: artiste.nom,
+                album: album.titre,
+                titre: track.titre,
+                pochette: album.pochette
+            };
+
+            titre.textContent = morceau.titre;
+            sousTitre.textContent = [morceau.artiste, morceau.album].filter(Boolean).join(' · ');
+            if (morceau.pochette) pochette.src = morceau.pochette;
+
+            const reprendreLecture = !audio.paused;
+            audio.pause();
+            audio.dataset.albumId = morceau.albumId;
+            audio.dataset.trackIndex = String(index);
+            audio.dataset.artistId = morceau.artisteId;
+            audio.src = new URL(track.fichier, location.href).href;
+            audio.load();
+            if (reprendreLecture) {
+                audio.play().catch(erreur => console.warn('Lecture impossible :', erreur));
+            }
+
+            try {
+                localStorage.setItem('gui7laum_dernier_artiste', morceau.artisteId);
+                localStorage.setItem('gui7laum_dernier_album', morceau.albumId);
+                localStorage.setItem('gui7laum_dernier_index', String(index));
+                localStorage.setItem('gui7laum_derniere_position', '0');
+                localStorage.setItem('dernierMorceau_' + morceau.albumId, String(index));
+                localStorage.setItem('dernierePosition_' + morceau.albumId, '0');
+            } catch (_) {}
+
+            mettreAJourProgression();
+            mettreAJourBouton();
+            if (frame.contentWindow) {
+                frame.contentWindow.postMessage({
+                    type: 'gui7laum-mini-track-changed',
+                    track: morceau
+                }, location.origin);
+            }
         }
-        document.getElementById('mini-precedent').addEventListener('click', () => actionMini('previous'));
-        document.getElementById('mini-suivant').addEventListener('click', () => actionMini('next'));
+
+        document.getElementById('mini-precedent').addEventListener('click', () => chargerTitreMini('previous'));
+        document.getElementById('mini-suivant').addEventListener('click', () => chargerTitreMini('next'));
+
 
         audio.addEventListener('pause', () => {
             try {
@@ -202,6 +280,16 @@
             }
         });
         audio.addEventListener('loadedmetadata', mettreAJourProgression);
+        window.addEventListener('pagehide', () => {
+            try {
+                if (morceau) {
+                    localStorage.setItem('gui7laum_dernier_artiste', morceau.artisteId);
+                    localStorage.setItem('gui7laum_dernier_album', morceau.albumId);
+                    localStorage.setItem('gui7laum_dernier_index', String(morceau.index));
+                    localStorage.setItem('gui7laum_derniere_position', String(audio.currentTime || 0));
+                }
+            } catch (_) {}
+        });
         retrouverDernierMorceau();
         mettreAJourBouton();
 
