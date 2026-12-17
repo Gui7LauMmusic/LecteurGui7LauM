@@ -57,6 +57,13 @@
         let morceau = null;
         const artistesData = typeof artistes !== 'undefined' ? artistes : {};
 
+        function estDisponible(track) {
+            if (track?.disponible) return true;
+            if (!track?.date) return false;
+            const dateSortie = new Date(track.date + "T00:00:00");
+            return new Date() >= dateSortie;
+        }
+
         function retrouverDernierMorceau() {
             try {
                 const artisteId = localStorage.getItem('gui7laum_dernier_artiste');
@@ -65,7 +72,7 @@
                 const artiste = artistesData[artisteId];
                 const album = artiste?.albums?.find(a => a.id === albumId);
                 const track = album?.morceaux?.[index];
-                if (!artiste || !album || !track || !track.disponible || !track.fichier) return;
+                if (!artiste || !album || !track || !estDisponible(track) || !track.fichier) return;
 
                 morceau = {
                     artisteId, albumId, index,
@@ -140,7 +147,14 @@
 
         window.addEventListener('message', event => {
             if (event.origin !== location.origin || event.data?.type !== 'gui7laum-player-track') return;
-            morceau = event.data.track || null;
+            const nouveauMorceau = event.data.track || null;
+            const changementDeTitre = !!nouveauMorceau && (
+                !morceau ||
+                morceau.artisteId !== nouveauMorceau.artisteId ||
+                morceau.albumId !== nouveauMorceau.albumId ||
+                Number(morceau.index) !== Number(nouveauMorceau.index)
+            );
+            morceau = nouveauMorceau;
             if (morceau) {
                 titre.textContent = morceau.titre || 'Lecture en cours';
                 sousTitre.textContent = [morceau.artiste, morceau.album].filter(Boolean).join(' · ');
@@ -152,6 +166,13 @@
                     localStorage.setItem('gui7laum_dernier_artiste', morceau.artisteId || '');
                     localStorage.setItem('gui7laum_dernier_album', morceau.albumId || '');
                     localStorage.setItem('gui7laum_dernier_index', String(morceau.index ?? 0));
+                    if (changementDeTitre) {
+                        localStorage.setItem('gui7laum_derniere_position', '0');
+                        if (morceau.albumId) {
+                            localStorage.setItem('dernierMorceau_' + morceau.albumId, String(morceau.index ?? 0));
+                            localStorage.setItem('dernierePosition_' + morceau.albumId, '0');
+                        }
+                    }
                 } catch (_) {}
             }
             afficherMini();
@@ -195,7 +216,7 @@
             if (!album?.morceaux?.length) return;
 
             let index = morceau.index + (action === 'next' ? 1 : -1);
-            while (index >= 0 && index < album.morceaux.length && !album.morceaux[index]?.disponible) {
+            while (index >= 0 && index < album.morceaux.length && !estDisponible(album.morceaux[index])) {
                 index += action === 'next' ? 1 : -1;
             }
             // Les boutons restent dans l'album courant. La file d'attente multi-albums

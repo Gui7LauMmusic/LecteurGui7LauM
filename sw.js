@@ -1,5 +1,5 @@
-const CACHE_NAME = "gui7laum-v21";
-// Ne pas changer ce nom : il contient les téléchargements hors ligne de l'utilisateur.
+const CACHE_NAME = "gui7laum-v22";
+// Ne jamais modifier ni supprimer ce cache : il contient les téléchargements audio.
 const CACHE_AUDIO_NAME = "gui7laum-audio-v1";
 
 const FICHIERS_A_METTRE_EN_CACHE = [
@@ -20,9 +20,11 @@ const FICHIERS_A_METTRE_EN_CACHE = [
     "./js/admin-notifications.js",
     "./images/artistes/gui7laum/Profil.png",
     "./images/artistes/gui7laum-ia/Profil.png",
-    "./images/pochettes/gui7laum-ia/Elle e(s)t moi.png",
-    "./images/pochettes/gui7laum-ia/Elle e(s)t moi (version acoustique).png",
-    "./images/pochettes/gui7laum-ia/Elle e(s)t moi (Piano-Voix).png",
+    "./images/pochettes/gui7laum-ia/01 - Elle e(s)t moi/Elle e(s)t moi.png",
+    "./images/pochettes/gui7laum-ia/01 - Elle e(s)t moi/Elle e(s)t moi (version acoustique).png",
+    "./images/pochettes/gui7laum-ia/01 - Elle e(s)t moi/Elle e(s)t moi (Piano-Voix).png",
+    "./images/pochettes/gui7laum-ia/02 - On est bien comme on est/On est bien comme on est.png",
+    "./images/pochettes/pochette-a-venir.svg",
     "./images/icones/icon-192.png",
     "./images/icones/icon-512.png"
 ];
@@ -45,6 +47,41 @@ self.addEventListener("activate", event => {
     })());
 });
 
+// Ancien emplacement des fichiers du premier EP. Si l'utilisateur avait
+// téléchargé un titre avant le rangement des dossiers, on continue de le
+// retrouver dans le cache audio historique.
+function ancienneUrlAudio(url) {
+    let chemin;
+    try {
+        chemin = decodeURIComponent(url.pathname);
+    } catch (_) {
+        chemin = url.pathname;
+    }
+
+    const remplacements = [
+        [
+            "/musique/gui7laum-ia/01 - Elle e(s)t moi/Elle e(s)t moi (version acoustique)/",
+            "/musique/gui7laum-ia/Elle e(s)t moi (version acoustique)/"
+        ],
+        [
+            "/musique/gui7laum-ia/01 - Elle e(s)t moi/Elle e(s)t moi (Piano-voix)/",
+            "/musique/gui7laum-ia/Elle e(s)t moi (Piano-voix)/"
+        ],
+        [
+            "/musique/gui7laum-ia/01 - Elle e(s)t moi/Elle e(s)t moi/",
+            "/musique/gui7laum-ia/Elle e(s)t moi/"
+        ]
+    ];
+
+    for (const [nouveau, ancien] of remplacements) {
+        if (chemin.includes(nouveau)) {
+            const cheminAncien = chemin.replace(nouveau, ancien);
+            return new URL(cheminAncien, url.origin).href;
+        }
+    }
+    return null;
+}
+
 self.addEventListener("fetch", event => {
     const requete = event.request;
     if (requete.method !== "GET") return;
@@ -52,37 +89,43 @@ self.addEventListener("fetch", event => {
     const url = new URL(requete.url);
     if (url.origin !== self.location.origin) return;
 
-    // Le cache audio est indépendant des versions du site et n'est jamais
-    // supprimé pendant une mise à jour.
+    // Cache audio indépendant des versions du site : on le conserve et on
+    // accepte aussi les anciennes URL du premier EP.
     if (url.pathname.toLowerCase().endsWith(".mp3")) {
         event.respondWith((async () => {
             const cache = await caches.open(CACHE_AUDIO_NAME);
             const audioEnCache = await cache.match(requete, { ignoreSearch: true });
             if (audioEnCache) return audioEnCache;
+
+            const urlAncienne = ancienneUrlAudio(url);
+            if (urlAncienne) {
+                const ancienAudio = await cache.match(urlAncienne, { ignoreSearch: true });
+                if (ancienAudio) {
+                    await cache.put(requete, ancienAudio.clone());
+                    return ancienAudio;
+                }
+            }
+
             return fetch(requete);
         })());
         return;
     }
 
-    // Réseau d'abord pour récupérer les fichiers récents, cache en secours
-    // pour que les pages déjà visitées restent accessibles hors connexion.
+    // Cache-first pour les pages et ressources de l'application : l'accueil
+    // s'affiche immédiatement. Le nouveau cache est actualisé à chaque
+    // publication du service worker, sans attendre le réseau à chaque ouverture.
     event.respondWith((async () => {
-        try {
-            const requeteFraiche = new Request(requete, { cache: "no-cache" });
-            const reponse = await fetch(requeteFraiche);
-            if (reponse.ok) {
-                const cache = await caches.open(CACHE_NAME);
-                await cache.put(requete, reponse.clone());
-            }
-            return reponse;
-        } catch (erreur) {
-            const reponseEnCache = await caches.match(requete, { ignoreSearch: true });
-            if (reponseEnCache) return reponseEnCache;
-            throw erreur;
+        const cache = await caches.open(CACHE_NAME);
+        const ressourceEnCache = await cache.match(requete, { ignoreSearch: true });
+        if (ressourceEnCache) return ressourceEnCache;
+
+        const reponse = await fetch(requete);
+        if (reponse.ok) {
+            await cache.put(requete, reponse.clone());
         }
+        return reponse;
     })());
 });
-
 
 // Réception des notifications push, même lorsque le lecteur est fermé.
 self.addEventListener("push", event => {

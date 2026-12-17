@@ -36,68 +36,29 @@ if (lienRetourVersions) {
    NAVIGATION ENTRE VERSIONS
    ========================= */
 
-const destinationsVersions = {
-
-    "elle-est-moi": [
-        {
-            texte: "🎸 Écouter la version acoustique",
-            album: "elle-est-moi-acoustique"
-        },
-        {
-            texte: "🎹 Écouter la version piano-voix",
-            album: "elle-est-moi-piano-voix"
-        }
-    ],
-
-    "elle-est-moi-acoustique": [
-        {
-            texte: "🎵 Écouter la version originale",
-            album: "elle-est-moi"
-        },
-        {
-            texte: "🎹 Écouter la version piano-voix",
-            album: "elle-est-moi-piano-voix"
-        }
-    ],
-
-    "elle-est-moi-piano-voix": [
-        {
-            texte: "🎵 Écouter la version originale",
-            album: "elle-est-moi"
-        },
-        {
-            texte: "🎸 Écouter la version acoustique",
-            album: "elle-est-moi-acoustique"
-        }
-    ]
-
-};
+// Les versions sont déterminées depuis l'EP courant : le même mécanisme
+// fonctionne pour le premier comme pour le deuxième EP.
+const destinations = (artiste.albums || []).filter(
+    autreAlbum => autreAlbum.epId === album.epId && autreAlbum.id !== idAlbum
+);
 
 const liensVersion = [
     document.getElementById("lien-version"),
     document.getElementById("lien-version-2")
 ];
 
-const destinations = destinationsVersions[idAlbum] || [];
-
 liensVersion.forEach((lien, index) => {
-
     if (!lien) return;
 
     const destination = destinations[index];
-
     if (!destination) {
         lien.hidden = true;
         return;
     }
 
-    lien.textContent = destination.texte;
-
-    lien.href =
-        `lecteur.html?artiste=${encodeURIComponent(idArtiste)}&album=${destination.album}&navigation=versions`;
-
+    lien.textContent = `🎧 Écouter ${String(destination.version || destination.titre).toLowerCase()}`;
+    lien.href = `lecteur.html?artiste=${encodeURIComponent(idArtiste)}&album=${encodeURIComponent(destination.id)}&navigation=versions`;
     lien.hidden = false;
-
 });
 
 
@@ -198,6 +159,22 @@ let animationDisque = null;
 
 const CACHE_AUDIO_NAME = "gui7laum-audio-v1";
 
+// Après le rangement des fichiers par EP, certains anciens téléchargements
+// restent enregistrés sous leurs anciennes URL. On les retrouve puis on les
+// recopie sous la nouvelle URL sans vider ni renommer le cache audio.
+async function obtenirAudioEnCache(morceau) {
+    const cache = await caches.open(CACHE_AUDIO_NAME);
+    let reponse = await cache.match(morceau.fichier);
+
+    if (!reponse && morceau.ancienFichier) {
+        reponse = await cache.match(morceau.ancienFichier);
+        if (reponse) {
+            await cache.put(morceau.fichier, reponse.clone());
+        }
+    }
+    return reponse;
+}
+
 
 /* =========================
    ROTATION DU DISQUE
@@ -238,8 +215,8 @@ function animerDisque(timestamp) {
 titreAlbum.textContent = album.titre;
 artisteActuel.textContent = artiste.nom;
 
-pochette.src = album.pochette;
-pochette.alt = album.titre;
+pochette.src = album.pochette || "images/pochettes/pochette-a-venir.svg";
+pochette.alt = album.pochetteAvenir ? "Pochette à venir" : album.titre;
 
 
 
@@ -271,10 +248,7 @@ async function estMorceauTelecharge(morceau) {
 
     try {
 
-        const cache = await caches.open(CACHE_AUDIO_NAME);
-
-        const reponse = await cache.match(morceau.fichier);
-
+        const reponse = await obtenirAudioEnCache(morceau);
         return !!reponse;
 
     } catch (erreur) {
@@ -473,6 +447,7 @@ async function supprimerTelechargement(morceau, bouton) {
             await caches.open(CACHE_AUDIO_NAME);
 
         await cache.delete(morceau.fichier);
+        if (morceau.ancienFichier) await cache.delete(morceau.ancienFichier);
 
         bouton.textContent = "⚪";
 
@@ -558,9 +533,8 @@ async function telechargerAlbum() {
 
             for (const morceau of morceauxDisponibles) {
 
-                await cache.delete(
-                    morceau.fichier
-                );
+                await cache.delete(morceau.fichier);
+                if (morceau.ancienFichier) await cache.delete(morceau.ancienFichier);
             }
 
             await mettreAJourPastillesTelechargement();
@@ -592,9 +566,7 @@ async function telechargerAlbum() {
             for (const morceau of morceauxDisponibles) {
 
                 const dejaTelecharge =
-                    await cache.match(
-                        morceau.fichier
-                    );
+                    await obtenirAudioEnCache(morceau);
 
                 if (dejaTelecharge) {
                     continue;
@@ -757,20 +729,16 @@ const idLike =
 
             ligne.classList.add("a-venir");
 
-            const date =
-                new Date(
-                    morceau.date + "T00:00:00"
-                );
-
-            const dateFormatee =
-                date.toLocaleDateString(
+            const dateFormatee = morceau.date
+                ? new Date(morceau.date + "T00:00:00").toLocaleDateString(
                     "fr-FR",
                     {
                         day: "2-digit",
                         month: "2-digit",
                         year: "numeric"
                     }
-                );
+                )
+                : "Date à venir";
 
             ligne.innerHTML = `
                 <span class="numero">${String(index + 1).padStart(2, "0")}.</span>
@@ -837,11 +805,8 @@ async function jouerMorceau(index, conserverOrdreAleatoire = false) {
 
     try {
 
-        const cache =
-            await caches.open(CACHE_AUDIO_NAME);
-
         const fichierEnCache =
-            await cache.match(morceau.fichier);
+            await obtenirAudioEnCache(morceau);
 
         const horsLigne =
             !navigator.onLine;
@@ -1532,9 +1497,6 @@ async function chargerDureesDesMorceaux() {
             ".morceau.disponible"
         );
 
-    const cache =
-        await caches.open(CACHE_AUDIO_NAME);
-
     album.morceaux.forEach(
         async (morceau, index) => {
 
@@ -1561,9 +1523,7 @@ async function chargerDureesDesMorceaux() {
             }
 
             const fichierEnCache =
-                await cache.match(
-                    morceau.fichier
-                );
+                await obtenirAudioEnCache(morceau);
 
             const audioTemporaire =
                 new Audio();
@@ -1672,10 +1632,9 @@ boutonParolesActuelles.addEventListener(
             album.morceaux[index];
 
         const suffixe = album.suffixeParoles || "";
-
 const nomFichier = morceau.titre.replace(/[?]/g, "").trim() + suffixe;
 
-const cheminBrut =
+const cheminBrut = morceau.fichierParoles ||
     `paroles/${idArtiste}/${album.titre}/${String(index + 1).padStart(2, "0")} - ${nomFichier}.txt`;
 
 const chemin = cheminBrut
@@ -1954,8 +1913,7 @@ async function chargerMorceauSansLecture(index, positionInitiale = 0) {
     }
 
     try {
-        const cache = await caches.open(CACHE_AUDIO_NAME);
-        const fichierEnCache = await cache.match(morceau.fichier);
+        const fichierEnCache = await obtenirAudioEnCache(morceau);
         if (!navigator.onLine && !fichierEnCache) {
             mettreAJourSelection();
             return true;

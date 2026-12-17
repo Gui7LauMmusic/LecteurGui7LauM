@@ -63,8 +63,12 @@
                 const carte = document.createElement("a");
                 carte.className = "carte-sortie carte-version";
                 carte.href = "lecteur.html?artiste=" + encodeURIComponent(idArtiste) + "&album=" + encodeURIComponent(album.id) + "&navigation=versions";
+                const visuel = album.pochetteAvenir
+                    ? `<div class="pochette-a-venir" role="img" aria-label="Pochette à venir"><span>Pochette<br>à venir</span></div>`
+                    : `<img src="${album.pochette}" alt="Pochette de ${album.titre}" loading="lazy">`;
+
                 carte.innerHTML = `
-                    <img src="${album.pochette}" alt="${album.titre}">
+                    ${visuel}
                     <h4>${album.version || album.titre}</h4>
                 `;
                 liste.appendChild(carte);

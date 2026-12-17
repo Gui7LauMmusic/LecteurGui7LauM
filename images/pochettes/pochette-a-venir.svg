@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-labelledby="titre description">
+  <title id="titre">Pochette à venir</title>
+  <desc id="description">Visuel temporaire en attendant la pochette définitive.</desc>
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#343434"/>
+      <stop offset="1" stop-color="#111111"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#fond)"/>
+  <circle cx="300" cy="235" r="92" fill="none" stroke="#666" stroke-width="3" opacity=".55"/>
+  <path d="M300 180v110M245 235h110" stroke="#777" stroke-width="3" opacity=".55"/>
+  <text x="300" y="405" fill="#e0e0e0" text-anchor="middle" font-family="Arial, sans-serif" font-size="35" letter-spacing="4">POCHETTE</text>
+  <text x="300" y="452" fill="#e0e0e0" text-anchor="middle" font-family="Arial, sans-serif" font-size="35" letter-spacing="4">À VENIR</text>
+</svg>

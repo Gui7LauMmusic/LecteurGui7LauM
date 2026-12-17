@@ -1,0 +1,23 @@
+PROGRAMMER LES SORTIES DU DEUXIEME EP
+
+Fichier a modifier : js/artistes.js
+
+Dans chacune des trois versions de « On est bien comme on est »,
+les morceaux sont volontairement masques :
+
+    disponibilites: [false, false, false, false, false, false, false],
+    dates: [null, null, null, null, null, null, null]
+
+Pour programmer les sorties, remplacer les null par des dates au format
+AAAA-MM-JJ, dans le meme ordre que les chansons. Exemple :
+
+    dates: ["2027-01-10", "2027-01-17", null, null, null, null, null]
+
+Laisser disponibilites a false pour les titres programmes. Le lecteur les
+rendra accessibles automatiquement a partir de leur date de sortie.
+
+Pour publier un titre immediatement, mettre sa valeur correspondante a true
+dans disponibilites.
+
+IMPORTANT : faire la meme modification dans les trois versions de l'EP.
+Les trois blocs se trouvent dans la section « EP 2 — On est bien comme on est ».

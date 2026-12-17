@@ -5,7 +5,11 @@
     const statut = document.getElementById("statut-notifications");
     const main = document.querySelector("main.lecteur") || document.querySelector("main");
 
-    if (!config || !zone || !bouton || !statut) return;
+    if (!zone || !bouton || !statut) return;
+    if (!config) {
+        zone.classList.add("notifications-ready");
+        return;
+    }
 
     const urlFonction = `${config.supabaseUrl}/functions/v1/push-subscribe`;
     const titre = zone.querySelector("strong");
@@ -25,6 +29,7 @@
         titre.textContent = texteInvitation;
         description.textContent = descriptionInvitation;
         bouton.textContent = "Recevoir les nouveautés";
+        zone.classList.add("notifications-ready");
     }
 
     function afficherAbonnement() {
@@ -37,6 +42,7 @@
         titre.textContent = "Notifications activées";
         description.textContent = "Tu es abonné aux nouveautés Gui7LauM.";
         bouton.textContent = "Désactiver";
+        zone.classList.add("notifications-ready");
     }
 
     async function obtenirClePublique() {
