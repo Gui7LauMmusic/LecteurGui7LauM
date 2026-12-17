@@ -92,7 +92,8 @@ function publierEtatMiniLecteur(index = morceauActuel) {
             artiste: artiste.nom,
             album: album.titre,
             titre: morceau.titre,
-            pochette: album.pochette
+            pochette: album.pochette,
+            fichierParoles: morceau.fichierParoles || ''
         }
     }, window.location.origin);
 }
@@ -125,6 +126,20 @@ const boutonMuet = document.getElementById("muet");
    ========================= */
 
 let morceauActuel = -1;
+
+// Le lecteur central peut avancer/reculer sans recharger la page d'EP.
+// On synchronise alors la sélection visuelle lorsque l'EP affiché est le même.
+window.addEventListener("message", event => {
+    if (event.origin !== window.location.origin || event.data?.type !== "gui7laum-mini-track-changed") return;
+    const track = event.data.track;
+    if (!track || track.albumId !== idAlbum) return;
+    const index = Number(track.index);
+    if (!Number.isInteger(index) || index < 0 || index >= album.morceaux.length) return;
+    morceauActuel = index;
+    morceauActuelElement.textContent = album.morceaux[index].titre;
+    boutonParolesActuelles.dataset.index = String(index);
+    mettreAJourSelection();
+});
 
 const memeAlbumDejaCharge = audio.dataset.albumId === idAlbum;
 if (!memeAlbumDejaCharge) {

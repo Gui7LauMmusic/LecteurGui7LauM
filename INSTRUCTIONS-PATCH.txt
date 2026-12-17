@@ -1,0 +1,18 @@
+PATCH LECTEUR CENTRAL — v1
+
+Installation :
+1. Décompresser ce ZIP dans le dossier racine de ton projet LecteurGui7LauM.
+2. Accepter le remplacement des fichiers.
+3. Envoyer sur GitHub les 4 fichiers remplacés en conservant leurs chemins.
+4. Ne pas supprimer ni renommer le cache audio : il reste exactement gui7laum-audio-v1.
+
+Ce patch :
+- transforme les pages d'EP en pages de consultation des titres ;
+- conserve les likes et les boutons de téléchargement sur les pages d'EP ;
+- ajoute un lecteur central indépendant avec pochette tournante, progression, lecture/pause, précédent/suivant, volume, aléatoire, répétition, paroles et partage ;
+- conserve la lecture pendant la navigation entre les pages ;
+- prépare le terrain pour une future file d'attente multi-EP, qui n'est pas encore intégrée.
+
+Important : les MP3 ne sont pas inclus dans ce patch. Le ZIP source fourni ne les contenait pas non plus. Les chemins des 42 morceaux ont été comparés à l'arborescence Git présente dans ton ZIP et correspondent. Les tests de syntaxe JavaScript passent. En revanche, sans les MP3, un essai d'écoute réel n'est pas possible ici.
+
+Le cache du site passe à gui7laum-v23. Le cache des téléchargements audio reste gui7laum-audio-v1.

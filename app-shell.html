@@ -11,6 +11,7 @@
         html, body { width: 100%; height: 100%; margin: 0; background: #111; color: #fff; font-family: Arial, sans-serif; }
         body { display: flex; flex-direction: column; overflow: hidden; }
         #contenu { display: block; width: 100%; flex: 1 1 auto; min-height: 0; border: 0; background: #111; }
+        #contenu.player-open { display:none; }
         #mini-lecteur { display: none; flex: 0 0 auto; min-height: 76px; padding: 10px 16px; gap: 12px; align-items: center; background: #1b1b1b; border-top: 1px solid #383838; box-shadow: 0 -4px 18px rgba(0,0,0,.25); }
         #mini-lecteur.visible { display: flex; }
         #mini-pochette { width: 52px; height: 52px; flex: 0 0 52px; object-fit: cover; border-radius: 7px; background: #303030; }
@@ -22,7 +23,29 @@
         #mini-commandes { display:flex; align-items:center; gap:8px; flex:0 0 auto; }
         #mini-commandes button { width:36px; height:40px; border:0; border-radius:8px; background:transparent; color:#fff; font-size:20px; cursor:pointer; }
         #mini-lecture { width: 44px; height: 44px; flex: 0 0 44px; border: 0; border-radius: 50%; background: #f2f2f2; color: #111; font-size: 19px; cursor: pointer; }
-        @media (max-width: 480px) { #mini-lecteur { min-height: 70px; padding: 8px 12px; } #mini-pochette { width: 46px; height: 46px; flex-basis: 46px; } }
+        #lecteur-complet { display:none; flex:1 1 auto; min-height:0; overflow-y:auto; padding:24px 20px 34px; background:radial-gradient(ellipse at 50% 28%, #303030 0%, #171717 48%, #101010 100%); text-align:center; }
+        #lecteur-complet.visible { display:flex; flex-direction:column; align-items:center; }
+        #fermer-lecteur { align-self:flex-start; border:0; background:transparent; color:#fff; font-size:25px; padding:8px 12px; cursor:pointer; }
+        #lecteur-pochette { width:min(66vw, 340px); aspect-ratio:1; object-fit:cover; border-radius:50%; box-shadow:0 12px 42px #0009; margin:18px auto 28px; background:#292929; }
+        #lecteur-complet.en-lecture #lecteur-pochette { animation: rotation-pochette 18s linear infinite; }
+        @keyframes rotation-pochette { to { transform:rotate(360deg); } }
+        #lecteur-titre { font-size:clamp(22px,4vw,30px); margin:0 0 8px; }
+        #lecteur-sous-titre { color:#bdbdbd; margin:0 0 26px; }
+        #lecteur-barre { width:min(100%,520px); accent-color:#fff; cursor:pointer; }
+        .lecteur-temps { width:min(100%,520px); display:flex; justify-content:space-between; color:#aaa; font-size:12px; margin-top:5px; }
+        #lecteur-commandes { display:flex; align-items:center; justify-content:center; gap:clamp(18px,5vw,36px); margin:28px 0 12px; }
+        #lecteur-commandes button { border:0; background:transparent; color:#fff; font-size:28px; cursor:pointer; min-width:42px; min-height:48px; }
+        #lecteur-commandes #lecteur-play { width:66px; height:66px; border-radius:50%; background:#f4f4f4; color:#111; font-size:27px; }
+        #lecteur-etat { color:#888; font-size:12px; margin-top:10px; }
+        #lecteur-outils { display:flex; gap:14px; margin-top:16px; }
+        #lecteur-outils button { border:1px solid #555; border-radius:20px; padding:9px 16px; background:#222; color:#fff; cursor:pointer; }
+        #lecteur-outils button.actif { border-color:#fff; background:#444; }
+        #lecteur-volume { width:min(65%,220px); accent-color:#fff; margin-top:20px; }
+        #fenetre-paroles-globale { display:none; position:absolute; inset:0; z-index:5; background:#111; overflow:auto; padding:22px; text-align:left; }
+        #fenetre-paroles-globale.visible { display:block; }
+        #fenetre-paroles-globale button { border:0; background:transparent; color:#fff; font-size:22px; cursor:pointer; }
+        #paroles-globales-texte { white-space:pre-wrap; line-height:1.75; max-width:700px; margin:24px auto; }
+        @media (max-width:480px) { #lecteur-complet { padding:14px 18px 26px; } #lecteur-pochette { width:min(70vw,300px); margin:12px auto 24px; } }
     </style>
 </head>
 <body>
@@ -40,6 +63,32 @@
             <button id="mini-suivant" type="button" aria-label="Titre suivant">⏭</button>
         </div>
     </section>
+    <section id="lecteur-complet" aria-label="Lecteur audio complet" aria-hidden="true">
+        <button id="fermer-lecteur" type="button" aria-label="Fermer le lecteur">←</button>
+        <img id="lecteur-pochette" alt="Pochette du morceau">
+        <h1 id="lecteur-titre">Aucun morceau sélectionné</h1>
+        <p id="lecteur-sous-titre">Gui7LauM</p>
+        <input id="lecteur-barre" type="range" min="0" max="1000" value="0" aria-label="Position dans le morceau">
+        <div class="lecteur-temps"><span id="lecteur-temps-actuel">0:00</span><span id="lecteur-duree">0:00</span></div>
+        <div id="lecteur-commandes">
+            <button id="lecteur-precedent" type="button" aria-label="Morceau précédent">⏮</button>
+            <button id="lecteur-play" type="button" aria-label="Lecture">▶</button>
+            <button id="lecteur-suivant" type="button" aria-label="Morceau suivant">⏭</button>
+        </div>
+        <p id="lecteur-etat">Le lecteur est prêt</p>
+        <div id="lecteur-outils">
+            <button id="bouton-aleatoire-global" type="button" aria-pressed="false">🔀 Aléatoire</button>
+            <button id="bouton-repetition-global" type="button" aria-pressed="false">↻ Répéter</button>
+            <button id="bouton-paroles-globales" type="button">🎤 Paroles</button>
+            <button id="bouton-partage-global" type="button">↗ Partager</button>
+        </div>
+        <input id="lecteur-volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+    </section>
+    <section id="fenetre-paroles-globale" aria-label="Paroles du morceau">
+        <button id="fermer-paroles-globales" type="button">← Retour au lecteur</button>
+        <h2 id="paroles-globales-titre"></h2>
+        <div id="paroles-globales-texte"></div>
+    </section>
     <audio id="audio-global" preload="metadata"></audio>
     <script src="js/artistes.js"></script>
     <script>
@@ -54,7 +103,25 @@
         const pochette = document.getElementById('mini-pochette');
         const bouton = document.getElementById('mini-lecture');
         const progression = document.querySelector('#mini-progression span');
+        const lecteurComplet = document.getElementById('lecteur-complet');
+        const lecteurPochette = document.getElementById('lecteur-pochette');
+        const lecteurTitre = document.getElementById('lecteur-titre');
+        const lecteurSousTitre = document.getElementById('lecteur-sous-titre');
+        const lecteurBarre = document.getElementById('lecteur-barre');
+        const lecteurPlay = document.getElementById('lecteur-play');
+        const lecteurTemps = document.getElementById('lecteur-temps-actuel');
+        const lecteurDuree = document.getElementById('lecteur-duree');
+        const lecteurEtat = document.getElementById('lecteur-etat');
+        const boutonAleatoireGlobal = document.getElementById('bouton-aleatoire-global');
+        const boutonRepetitionGlobal = document.getElementById('bouton-repetition-global');
+        const lecteurVolume = document.getElementById('lecteur-volume');
+        const fenetreParoles = document.getElementById('fenetre-paroles-globale');
+        let lecteurOuvert = false;
         let morceau = null;
+        let modeAleatoire = false;
+        let modeRepetition = 'aucun';
+        let ordreAleatoire = [];
+        let positionAleatoire = -1;
         const artistesData = typeof artistes !== 'undefined' ? artistes : {};
 
         function estDisponible(track) {
@@ -79,7 +146,8 @@
                     artiste: artiste.nom,
                     album: album.titre,
                     titre: track.titre,
-                    pochette: album.pochette
+                    pochette: album.pochette,
+                    fichierParoles: track.fichierParoles || ''
                 };
                 titre.textContent = morceau.titre;
                 sousTitre.textContent = [morceau.artiste, morceau.album].filter(Boolean).join(' · ');
@@ -130,9 +198,49 @@
         frame.src = routeSecurisee(route);
 
         function afficherMini() {
-            let estPageLecteur = false;
-            try { estPageLecteur = /\blecteur\.html$/i.test(new URL(frame.contentWindow.location.href).pathname); } catch (_) {}
-            mini.classList.toggle('visible', !estPageLecteur);
+            // Le mini-lecteur reste présent pendant la navigation dans les EP.
+            // Il cède simplement la place à l'interface complète lorsqu'elle est ouverte.
+            mini.classList.toggle('visible', !lecteurOuvert);
+        }
+
+        function formaterTemps(secondes) {
+            if (!Number.isFinite(secondes) || secondes < 0) return '0:00';
+            const minutes = Math.floor(secondes / 60);
+            const reste = Math.floor(secondes % 60).toString().padStart(2, '0');
+            return minutes + ':' + reste;
+        }
+
+        function synchroniserLecteurComplet() {
+            lecteurPlay.textContent = audio.paused ? '▶' : 'Ⅱ';
+            lecteurPlay.setAttribute('aria-label', audio.paused ? 'Lecture' : 'Pause');
+            lecteurComplet.classList.toggle('en-lecture', !audio.paused);
+            const duree = Number.isFinite(audio.duration) ? audio.duration : 0;
+            lecteurBarre.value = duree > 0 ? String(Math.round((audio.currentTime / duree) * 1000)) : '0';
+            lecteurTemps.textContent = formaterTemps(audio.currentTime || 0);
+            lecteurDuree.textContent = formaterTemps(duree);
+            lecteurEtat.textContent = morceau ? (audio.paused ? 'En pause' : 'Lecture en cours') : 'Sélectionne un morceau dans un EP';
+        }
+
+        function ouvrirLecteurComplet() {
+            lecteurOuvert = true;
+            frame.classList.add('player-open');
+            if (morceau) {
+                lecteurTitre.textContent = morceau.titre || 'Lecture en cours';
+                lecteurSousTitre.textContent = [morceau.artiste, morceau.album].filter(Boolean).join(' · ');
+                if (morceau.pochette) lecteurPochette.src = morceau.pochette;
+            }
+            lecteurComplet.classList.add('visible');
+            lecteurComplet.setAttribute('aria-hidden', 'false');
+            afficherMini();
+            synchroniserLecteurComplet();
+        }
+
+        function fermerLecteurComplet() {
+            lecteurOuvert = false;
+            frame.classList.remove('player-open');
+            lecteurComplet.classList.remove('visible');
+            lecteurComplet.setAttribute('aria-hidden', 'true');
+            afficherMini();
         }
 
         function mettreAJourBouton() {
@@ -156,9 +264,18 @@
             );
             morceau = nouveauMorceau;
             if (morceau) {
+                if (modeAleatoire) {
+                    const albumActuel = artistesData[morceau.artisteId]?.albums?.find(a => a.id === morceau.albumId);
+                    preparerOrdreAleatoire(albumActuel, Number(morceau.index));
+                }
                 titre.textContent = morceau.titre || 'Lecture en cours';
                 sousTitre.textContent = [morceau.artiste, morceau.album].filter(Boolean).join(' · ');
-                if (morceau.pochette) pochette.src = morceau.pochette;
+                if (morceau.pochette) {
+                    pochette.src = morceau.pochette;
+                    lecteurPochette.src = morceau.pochette;
+                }
+                lecteurTitre.textContent = morceau.titre || 'Lecture en cours';
+                lecteurSousTitre.textContent = [morceau.artiste, morceau.album].filter(Boolean).join(' · ');
                 audio.dataset.albumId = morceau.albumId || '';
                 audio.dataset.trackIndex = String(morceau.index ?? '');
                 audio.dataset.artistId = morceau.artisteId || '';
@@ -203,24 +320,83 @@
             else audio.pause();
         });
         function ouvrirLecteur() {
-            if (!morceau?.artisteId || !morceau?.albumId) return;
-            frame.src = 'lecteur.html?artiste=' + encodeURIComponent(morceau.artisteId) + '&album=' + encodeURIComponent(morceau.albumId) + '&navigation=versions';
+            ouvrirLecteurComplet();
         }
         document.getElementById('mini-infos').addEventListener('click', ouvrirLecteur);
         document.getElementById('mini-infos').addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); ouvrirLecteur(); } });
-        function chargerTitreMini(action) {
+        function indicesDisponibles(album) {
+            return (album?.morceaux || []).map((track, index) => ({ track, index }))
+                .filter(item => estDisponible(item.track)).map(item => item.index);
+        }
+
+        function preparerOrdreAleatoire(album, indexDepart, nouveauCycle = false) {
+            const disponibles = indicesDisponibles(album);
+            if (!disponibles.length) { ordreAleatoire = []; positionAleatoire = -1; return; }
+            const reste = disponibles.filter(index => index !== indexDepart);
+            for (let i = reste.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [reste[i], reste[j]] = [reste[j], reste[i]];
+            }
+            ordreAleatoire = [indexDepart, ...reste];
+            positionAleatoire = ordreAleatoire.indexOf(indexDepart);
+        }
+
+        function actualiserModesLecteur() {
+            boutonAleatoireGlobal.classList.toggle('actif', modeAleatoire);
+            boutonAleatoireGlobal.setAttribute('aria-pressed', String(modeAleatoire));
+            boutonRepetitionGlobal.classList.toggle('actif', modeRepetition !== 'aucun');
+            boutonRepetitionGlobal.setAttribute('aria-pressed', String(modeRepetition !== 'aucun'));
+            boutonRepetitionGlobal.textContent = modeRepetition === 'titre' ? '↻ Titre' : modeRepetition === 'liste' ? '↻ EP' : '↻ Répéter';
+        }
+
+        function changerModeAleatoire() {
+            modeAleatoire = !modeAleatoire;
+            audio.dataset.modeAleatoire = String(modeAleatoire);
+            const album = morceau && artistesData[morceau.artisteId]?.albums?.find(a => a.id === morceau.albumId);
+            if (modeAleatoire && album) preparerOrdreAleatoire(album, Number(morceau.index));
+            else { ordreAleatoire = []; positionAleatoire = -1; }
+            actualiserModesLecteur();
+        }
+
+        function changerModeRepetition() {
+            modeRepetition = modeRepetition === 'aucun' ? 'titre' : modeRepetition === 'titre' ? 'liste' : 'aucun';
+            audio.dataset.modeRepetition = modeRepetition;
+            audio.loop = modeRepetition === 'titre';
+            actualiserModesLecteur();
+        }
+
+        function chargerTitreMini(action, forcerLecture = false) {
             if (!morceau?.artisteId || !morceau?.albumId) return;
 
             const artiste = artistesData[morceau.artisteId];
             const album = artiste?.albums?.find(a => a.id === morceau.albumId);
             if (!album?.morceaux?.length) return;
 
-            let index = morceau.index + (action === 'next' ? 1 : -1);
-            while (index >= 0 && index < album.morceaux.length && !estDisponible(album.morceaux[index])) {
-                index += action === 'next' ? 1 : -1;
+            let index;
+            if (modeAleatoire) {
+                if (!ordreAleatoire.length || !ordreAleatoire.includes(Number(morceau.index))) {
+                    preparerOrdreAleatoire(album, Number(morceau.index));
+                }
+                positionAleatoire = ordreAleatoire.indexOf(Number(morceau.index));
+                let prochainePosition = positionAleatoire + (action === 'next' ? 1 : -1);
+                if (prochainePosition < 0 || prochainePosition >= ordreAleatoire.length) {
+                    if (modeRepetition !== 'liste' || action !== 'next') return;
+                    preparerOrdreAleatoire(album, Number(morceau.index), true);
+                    prochainePosition = 1;
+                }
+                index = ordreAleatoire[prochainePosition];
+                positionAleatoire = prochainePosition;
+            } else {
+                index = Number(morceau.index) + (action === 'next' ? 1 : -1);
+                while (index >= 0 && index < album.morceaux.length && !estDisponible(album.morceaux[index])) {
+                    index += action === 'next' ? 1 : -1;
+                }
+                if ((index < 0 || index >= album.morceaux.length) && modeRepetition === 'liste' && action === 'next') {
+                    index = album.morceaux.findIndex(estDisponible);
+                }
             }
-            // Les boutons restent dans l'album courant. La file d'attente multi-albums
-            // sera ajoutée séparément ; aucune navigation forcée n'est déclenchée ici.
+            // La navigation reste limitée à l'EP courant jusqu'à la mise en place
+            // de la file d'attente multi-EP.
             if (index < 0 || index >= album.morceaux.length) return;
 
             const track = album.morceaux[index];
@@ -231,14 +407,20 @@
                 artiste: artiste.nom,
                 album: album.titre,
                 titre: track.titre,
-                pochette: album.pochette
+                pochette: album.pochette,
+                fichierParoles: track.fichierParoles || ''
             };
 
             titre.textContent = morceau.titre;
             sousTitre.textContent = [morceau.artiste, morceau.album].filter(Boolean).join(' · ');
-            if (morceau.pochette) pochette.src = morceau.pochette;
+            if (morceau.pochette) {
+                pochette.src = morceau.pochette;
+                lecteurPochette.src = morceau.pochette;
+            }
+            lecteurTitre.textContent = morceau.titre;
+            lecteurSousTitre.textContent = [morceau.artiste, morceau.album].filter(Boolean).join(' · ');
 
-            const reprendreLecture = !audio.paused;
+            const reprendreLecture = !audio.paused || forcerLecture;
             audio.pause();
             audio.dataset.albumId = morceau.albumId;
             audio.dataset.trackIndex = String(index);
@@ -268,9 +450,69 @@
             }
         }
 
+        async function afficherParolesGlobales() {
+            if (!morceau?.fichierParoles) {
+                lecteurEtat.textContent = 'Les paroles ne sont pas disponibles pour ce morceau.';
+                return;
+            }
+            try {
+                const chemin = morceau.fichierParoles.split('/').map(partie => encodeURIComponent(partie)).join('/');
+                const reponse = await fetch(chemin);
+                if (!reponse.ok) throw new Error('Fichier de paroles introuvable');
+                document.getElementById('paroles-globales-titre').textContent = morceau.titre;
+                document.getElementById('paroles-globales-texte').textContent = await reponse.text();
+                fenetreParoles.classList.add('visible');
+            } catch (erreur) {
+                console.warn('Impossible de charger les paroles :', erreur);
+                lecteurEtat.textContent = 'Impossible de charger les paroles.';
+            }
+        }
+        boutonAleatoireGlobal.addEventListener('click', changerModeAleatoire);
+        boutonRepetitionGlobal.addEventListener('click', changerModeRepetition);
+        lecteurVolume.addEventListener('input', () => { audio.volume = Number(lecteurVolume.value); });
+        audio.volume = Number(lecteurVolume.value);
+        document.getElementById('bouton-paroles-globales').addEventListener('click', afficherParolesGlobales);
+        document.getElementById('fermer-paroles-globales').addEventListener('click', () => fenetreParoles.classList.remove('visible'));
+        document.getElementById('bouton-partage-global').addEventListener('click', async () => {
+            if (!morceau?.artisteId || !morceau?.albumId) return;
+            const url = new URL('lecteur.html', location.href);
+            url.searchParams.set('artiste', morceau.artisteId);
+            url.searchParams.set('album', morceau.albumId);
+            url.searchParams.set('morceau', String(morceau.index));
+            const partage = { title: morceau.titre, text: morceau.artiste + ' · ' + morceau.album, url: url.href };
+            try {
+                if (navigator.share) await navigator.share(partage);
+                else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(url.href); lecteurEtat.textContent = 'Lien copié'; }
+                else lecteurEtat.textContent = 'Partage non pris en charge sur cet appareil.';
+            } catch (erreur) { if (erreur?.name !== 'AbortError') console.warn('Partage impossible :', erreur); }
+        });
+
         document.getElementById('mini-precedent').addEventListener('click', () => chargerTitreMini('previous'));
         document.getElementById('mini-suivant').addEventListener('click', () => chargerTitreMini('next'));
+        document.getElementById('fermer-lecteur').addEventListener('click', fermerLecteurComplet);
+        document.getElementById('lecteur-precedent').addEventListener('click', () => chargerTitreMini('previous'));
+        document.getElementById('lecteur-suivant').addEventListener('click', () => chargerTitreMini('next'));
+        lecteurPlay.addEventListener('click', () => {
+            if (!audio.src) return;
+            if (audio.paused) audio.play().catch(erreur => console.warn('Lecture impossible :', erreur));
+            else audio.pause();
+        });
+        lecteurBarre.addEventListener('input', () => {
+            if (Number.isFinite(audio.duration) && audio.duration > 0) {
+                audio.currentTime = (Number(lecteurBarre.value) / 1000) * audio.duration;
+                synchroniserLecteurComplet();
+            }
+        });
 
+        audio.addEventListener('ended', event => {
+            event.stopImmediatePropagation();
+            if (modeRepetition === 'titre') {
+                audio.currentTime = 0;
+                audio.play().catch(erreur => console.warn('Lecture impossible :', erreur));
+                return;
+            }
+            chargerTitreMini('next', true);
+        });
 
         audio.addEventListener('pause', () => {
             try {
@@ -284,10 +526,11 @@
                 }
             } catch (_) {}
         });
-        audio.addEventListener('play', mettreAJourBouton);
-        audio.addEventListener('pause', mettreAJourBouton);
+        audio.addEventListener('play', () => { mettreAJourBouton(); synchroniserLecteurComplet(); });
+        audio.addEventListener('pause', () => { mettreAJourBouton(); synchroniserLecteurComplet(); });
         audio.addEventListener('timeupdate', () => {
             mettreAJourProgression();
+            synchroniserLecteurComplet();
             const albumId = audio.dataset.albumId;
             const index = audio.dataset.trackIndex;
             if (albumId && index !== undefined && Number.isFinite(audio.currentTime)) {
@@ -300,7 +543,7 @@
                 } catch (_) {}
             }
         });
-        audio.addEventListener('loadedmetadata', mettreAJourProgression);
+        audio.addEventListener('loadedmetadata', () => { mettreAJourProgression(); synchroniserLecteurComplet(); });
         window.addEventListener('pagehide', () => {
             try {
                 if (morceau) {
@@ -311,8 +554,15 @@
                 }
             } catch (_) {}
         });
+        modeAleatoire = audio.dataset.modeAleatoire === 'true';
+        modeRepetition = audio.dataset.modeRepetition || 'aucun';
+        audio.loop = modeRepetition === 'titre';
+        lecteurVolume.value = String(audio.volume);
         retrouverDernierMorceau();
+        afficherMini();
         mettreAJourBouton();
+        synchroniserLecteurComplet();
+        actualiserModesLecteur();
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(e => console.warn('Service worker indisponible :', e)));

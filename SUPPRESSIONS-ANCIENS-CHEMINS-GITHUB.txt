@@ -1,0 +1,20 @@
+ANCIENS CHEMINS A SUPPRIMER DU DEPOT GITHUB
+
+Ces anciens emplacements ne sont plus utilisés par le code actuel. Ils correspondent aux anciens dossiers de l'EP 1, avant le rangement par EP. Leur présence dans le dernier commit Git est confirmée.
+
+Dossiers musique :
+- musique/gui7laum-ia/Elle e(s)t moi/
+- musique/gui7laum-ia/Elle e(s)t moi (version acoustique)/
+- musique/gui7laum-ia/Elle e(s)t moi (Piano-voix)/
+
+Dossiers paroles :
+- paroles/gui7laum-ia/Elle e(s)t moi/
+- paroles/gui7laum-ia/Elle e(s)t moi (version acoustique)/
+- paroles/gui7laum-ia/Elle e(s)t moi (Piano-voix)/
+
+Anciennes pochettes :
+- images/pochettes/gui7laum-ia/Elle e(s)t moi.png
+- images/pochettes/gui7laum-ia/Elle e(s)t moi (version acoustique).png
+- images/pochettes/gui7laum-ia/Elle e(s)t moi (Piano-Voix).png
+
+Les nouveaux chemins par EP sont ceux à conserver. Si tu synchronises ton dossier local avec Git via GitHub Desktop, ces suppressions déjà présentes dans ton ZIP de travail pourront être prises en compte comme suppressions. Si tu téléverses les fichiers un par un depuis le site GitHub, il faudra aussi supprimer ces anciens fichiers dans le dépôt.

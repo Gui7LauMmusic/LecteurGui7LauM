@@ -9,6 +9,13 @@
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="manifest" href="manifest.json">
+    <style>
+        /* La page d'EP sert à parcourir les titres ; la lecture complète est
+           désormais présentée par le lecteur central de app-shell.html. */
+        .lecteur-principal { display: block !important; }
+        .zone-lecture { display: none !important; }
+        .zone-liste { max-height: none; width: 100%; }
+    </style>
     <script>
     // Les pages du lecteur sont affichées dans un cadre persistant afin de
     // conserver le même élément audio pendant les changements de page.
