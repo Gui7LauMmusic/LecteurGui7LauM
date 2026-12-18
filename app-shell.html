@@ -33,25 +33,30 @@
         #lecteur-sous-titre { color:#bdbdbd; margin:0 0 22px; }
         #lecteur-barre { width:min(100%,620px); accent-color:#fff; cursor:pointer; }
         .lecteur-temps { width:min(100%,620px); display:flex; justify-content:space-between; color:#aaa; font-size:12px; margin-top:7px; }
-        #lecteur-commandes { display:flex; align-items:center; justify-content:center; gap:12px; margin:22px 0 10px; flex-wrap:wrap; }
-        #lecteur-commandes button { width:48px; height:48px; border:0; border-radius:50%; background:#222; color:#fff; font-size:19px; cursor:pointer; transition:transform .15s,background .15s; }
-        #lecteur-commandes button:hover { transform:scale(1.08); background:#333; }
-        #lecteur-commandes #lecteur-play { width:62px; height:62px; background:#4da6ff; color:#fff; font-size:25px; }
-        #lecteur-commandes #lecteur-stop { background:#e05252; }
-        #lecteur-commandes #lecteur-precedent, #lecteur-commandes #lecteur-suivant { background:#343434; }
+        /* Les 7 ailes : les sept commandes conservent chacune leur couleur. */
+        #lecteur-commandes { display:flex; align-items:center; justify-content:center; gap:10px; margin:22px 0 10px; flex-wrap:nowrap; }
+        #lecteur-commandes button { width:48px; height:48px; flex:0 0 48px; border:0; border-radius:50%; color:#fff; font-size:20px; cursor:pointer; transition:transform .15s,filter .15s,box-shadow .15s; }
+        #lecteur-commandes button:hover { transform:scale(1.08); filter:brightness(1.15); }
+        #lecteur-commandes button.actif { box-shadow:0 0 0 3px rgba(255,255,255,.72),0 0 14px rgba(255,255,255,.22); filter:brightness(1.18); }
+        #lecteur-commandes #lecteur-precedent { background:#E53935; }
+        #lecteur-commandes #lecteur-play { width:58px; height:58px; flex-basis:58px; background:#F57C00; color:#fff; font-size:25px; }
+        #lecteur-commandes #lecteur-stop { background:#D6AD00; }
+        #lecteur-commandes #lecteur-suivant { background:#2E9D50; }
+        #lecteur-commandes #bouton-aleatoire-global { background:#1976D2; }
+        #lecteur-commandes #bouton-repetition-global { background:#4545B5; }
+        #lecteur-commandes #bouton-partage-global { background:#853DB8; }
         #lecteur-etat { color:#888; font-size:12px; margin:8px 0; }
-        #lecteur-outils { display:flex; gap:10px; margin-top:12px; justify-content:center; flex-wrap:wrap; }
-        #lecteur-outils button { border:1px solid #555; border-radius:20px; padding:9px 14px; background:#222; color:#fff; cursor:pointer; }
-        #lecteur-outils button.actif { border-color:#4da6ff; background:#245d8e; }
-        #lecteur-outils #bouton-repetition-global.actif { border-color:#b06cff; background:#633b87; }
+        #lecteur-paroles-zone { display:flex; justify-content:center; align-items:center; margin-top:8px; }
+        #bouton-paroles-globales { width:42px; height:42px; border:0; background:transparent; color:#fff; font-size:25px; cursor:pointer; opacity:.9; }
+        #bouton-paroles-globales:hover { opacity:1; transform:scale(1.08); }
         #lecteur-volume-zone { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:18px; }
         #lecteur-muet { width:42px; height:42px; border:0; border-radius:50%; background:#222; color:#fff; cursor:pointer; font-size:18px; }
         #lecteur-volume { width:min(55vw,220px); accent-color:#fff; }
         #fenetre-paroles-globale { display:none; position:absolute; inset:0; z-index:5; background:#111; overflow:auto; padding:22px; text-align:left; }
         #fenetre-paroles-globale.visible { display:block; }
         #fenetre-paroles-globale button { border:0; background:transparent; color:#fff; font-size:22px; cursor:pointer; }
-        #paroles-globales-texte { white-space:pre-wrap; line-height:1.75; max-width:700px; margin:24px auto; }
-        @media (max-width:480px) { #lecteur-complet { padding:12px 16px 24px; } #lecteur-disque { width:min(70vw,300px); margin:10px auto 20px; } #lecteur-commandes { gap:8px; } #lecteur-commandes button { width:44px; height:44px; } #lecteur-commandes #lecteur-play { width:56px; height:56px; } }
+        #paroles-globales-texte { white-space:pre-wrap; line-height:1.75; max-width:700px; margin:24px auto; text-align:center; }
+        @media (max-width:480px) { #lecteur-complet { padding:12px 8px 24px; } #lecteur-disque { width:min(70vw,300px); margin:10px auto 20px; } #lecteur-commandes { gap:5px; } #lecteur-commandes button { width:38px; height:38px; flex-basis:38px; font-size:17px; } #lecteur-commandes #lecteur-play { width:46px; height:46px; flex-basis:46px; font-size:22px; } }
     </style>
 </head>
 <body>
@@ -83,14 +88,14 @@
             <button id="lecteur-precedent" type="button" aria-label="Morceau précédent">⏮</button>
             <button id="lecteur-play" type="button" aria-label="Lecture">▶</button>
             <button id="lecteur-stop" type="button" aria-label="Arrêter">⏹</button>
-            <button id="lecteur-suivant" type="button" aria-label="Morceau suivant">⏭</button>
+            <button id="lecteur-suivant" type="button" aria-label="Morceau suivant" title="Morceau suivant">⏭</button>
+            <button id="bouton-aleatoire-global" type="button" aria-label="Lecture aléatoire" title="Lecture aléatoire" aria-pressed="false">🔀</button>
+            <button id="bouton-repetition-global" type="button" aria-label="Répétition désactivée" title="Répétition désactivée" aria-pressed="false">↻</button>
+            <button id="bouton-partage-global" type="button" aria-label="Partager le morceau" title="Partager le morceau">↗</button>
         </div>
         <p id="lecteur-etat">Le lecteur est prêt</p>
-        <div id="lecteur-outils">
-            <button id="bouton-aleatoire-global" type="button" aria-pressed="false">🔀 Aléatoire</button>
-            <button id="bouton-repetition-global" type="button" aria-pressed="false">↻ Répéter</button>
-            <button id="bouton-paroles-globales" type="button">🎤 Paroles</button>
-            <button id="bouton-partage-global" type="button">↗ Partager</button>
+        <div id="lecteur-paroles-zone">
+            <button id="bouton-paroles-globales" type="button" aria-label="Afficher les paroles" title="Afficher les paroles">🎤</button>
         </div>
         <div id="lecteur-volume-zone">
             <button id="lecteur-muet" type="button" aria-label="Couper le son">🔊</button>
@@ -401,7 +406,9 @@
             boutonAleatoireGlobal.setAttribute('aria-pressed', String(modeAleatoire));
             boutonRepetitionGlobal.classList.toggle('actif', modeRepetition !== 'aucun');
             boutonRepetitionGlobal.setAttribute('aria-pressed', String(modeRepetition !== 'aucun'));
-            boutonRepetitionGlobal.textContent = modeRepetition === 'titre' ? '↻ Titre' : modeRepetition === 'liste' ? '↻ EP' : '↻ Répéter';
+            const libelleRepetition = modeRepetition === 'titre' ? 'Répéter ce titre' : modeRepetition === 'liste' ? 'Répéter cet EP' : 'Répétition désactivée';
+            boutonRepetitionGlobal.setAttribute('aria-label', libelleRepetition);
+            boutonRepetitionGlobal.title = libelleRepetition;
         }
 
         function changerModeAleatoire() {
