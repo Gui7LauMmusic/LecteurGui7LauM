@@ -34,12 +34,14 @@
         #lecteur-barre { width:min(100%,620px); accent-color:#fff; cursor:pointer; }
         .lecteur-temps { width:min(100%,620px); display:flex; justify-content:space-between; color:#aaa; font-size:12px; margin-top:7px; }
         /* Les 7 ailes : les sept commandes conservent chacune leur couleur. */
-        #lecteur-commandes { display:flex; align-items:center; justify-content:center; gap:10px; margin:22px 0 10px; flex-wrap:nowrap; }
-        #lecteur-commandes button { width:48px; height:48px; flex:0 0 48px; border:0; border-radius:50%; color:#fff; font-size:20px; cursor:pointer; transition:transform .15s,filter .15s,box-shadow .15s; }
+        #lecteur-commandes { display:flex; align-items:center; justify-content:center; gap:10px; margin:22px 0 10px; flex-wrap:nowrap; width:100%; }
+        #lecteur-commandes button { width:48px; height:48px; flex:0 0 48px; display:inline-flex; align-items:center; justify-content:center; padding:0; line-height:1; text-align:center; border:0; border-radius:50%; color:#fff; font-family:system-ui,'Segoe UI Symbol',sans-serif; font-size:22px; cursor:pointer; transition:transform .15s,filter .15s,box-shadow .15s; }
+        #lecteur-commandes button svg { width:24px; height:24px; display:block; margin:auto; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+        #lecteur-commandes #lecteur-play svg { width:28px; height:28px; }
         #lecteur-commandes button:hover { transform:scale(1.08); filter:brightness(1.15); }
         #lecteur-commandes button.actif { box-shadow:0 0 0 3px rgba(255,255,255,.72),0 0 14px rgba(255,255,255,.22); filter:brightness(1.18); }
         #lecteur-commandes #lecteur-precedent { background:#E53935; }
-        #lecteur-commandes #lecteur-play { width:58px; height:58px; flex-basis:58px; background:#F57C00; color:#fff; font-size:25px; }
+        #lecteur-commandes #lecteur-play { width:58px; height:58px; flex-basis:58px; background:#F57C00; color:#fff; font-size:27px; }
         #lecteur-commandes #lecteur-stop { background:#D6AD00; }
         #lecteur-commandes #lecteur-suivant { background:#2E9D50; }
         #lecteur-commandes #bouton-aleatoire-global { background:#1976D2; }
@@ -56,7 +58,7 @@
         #fenetre-paroles-globale.visible { display:block; }
         #fenetre-paroles-globale button { border:0; background:transparent; color:#fff; font-size:22px; cursor:pointer; }
         #paroles-globales-texte { white-space:pre-wrap; line-height:1.75; max-width:700px; margin:24px auto; text-align:center; }
-        @media (max-width:480px) { #lecteur-complet { padding:12px 8px 24px; } #lecteur-disque { width:min(70vw,300px); margin:10px auto 20px; } #lecteur-commandes { gap:5px; } #lecteur-commandes button { width:38px; height:38px; flex-basis:38px; font-size:17px; } #lecteur-commandes #lecteur-play { width:46px; height:46px; flex-basis:46px; font-size:22px; } }
+        @media (max-width:480px) { #lecteur-complet { padding:12px 8px 24px; } #lecteur-disque { width:min(70vw,300px); margin:10px auto 20px; } #lecteur-commandes { gap:clamp(2px,1vw,5px); padding:0 2px; } #lecteur-commandes button { width:clamp(32px,10.5vw,40px); height:clamp(32px,10.5vw,40px); flex:0 1 clamp(32px,10.5vw,40px); font-size:clamp(16px,5vw,19px); } #lecteur-commandes #lecteur-play { width:clamp(42px,13vw,50px); height:clamp(42px,13vw,50px); flex:0 1 clamp(42px,13vw,50px); font-size:clamp(22px,6vw,25px); } }
     </style>
 </head>
 <body>
@@ -89,9 +91,9 @@
             <button id="lecteur-play" type="button" aria-label="Lecture">▶</button>
             <button id="lecteur-stop" type="button" aria-label="Arrêter">⏹</button>
             <button id="lecteur-suivant" type="button" aria-label="Morceau suivant" title="Morceau suivant">⏭</button>
-            <button id="bouton-aleatoire-global" type="button" aria-label="Lecture aléatoire" title="Lecture aléatoire" aria-pressed="false">🔀</button>
-            <button id="bouton-repetition-global" type="button" aria-label="Répétition désactivée" title="Répétition désactivée" aria-pressed="false">↻</button>
-            <button id="bouton-partage-global" type="button" aria-label="Partager le morceau" title="Partager le morceau">↗</button>
+            <button id="bouton-aleatoire-global" type="button" aria-label="Lecture aléatoire désactivée" title="Lecture aléatoire désactivée" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h2.5c4.8 0 8.2 10 13 10H21m-3-3 3 3-3 3M3 17h2.5c1.8 0 3.2-1.6 4.5-3.5M14 8.5c1.3-1 2.7-1.5 4.5-1.5H21m-3-3 3 3-3 3"/></svg></button>
+            <button id="bouton-repetition-global" type="button" aria-label="Répétition désactivée" title="Répétition désactivée" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/><path d="M4 4l16 16"/></svg></button>
+            <button id="bouton-partage-global" type="button" aria-label="Partager le morceau" title="Partager le morceau"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.7 10.6l6.6-4.2M8.7 13.4l6.6 4.2"/></svg></button>
         </div>
         <p id="lecteur-etat">Le lecteur est prêt</p>
         <div id="lecteur-paroles-zone">
@@ -249,7 +251,7 @@
         }
 
         function synchroniserLecteurComplet() {
-            lecteurPlay.textContent = audio.paused ? '▶' : 'Ⅱ';
+            lecteurPlay.textContent = audio.paused ? '▶' : '⏸';
             lecteurPlay.setAttribute('aria-label', audio.paused ? 'Lecture' : 'Pause');
             if (audio.paused) {
                 rotationEnCours = false;
@@ -403,10 +405,15 @@
 
         function actualiserModesLecteur() {
             boutonAleatoireGlobal.classList.toggle('actif', modeAleatoire);
+            boutonAleatoireGlobal.innerHTML = modeAleatoire ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h2.5c4.8 0 8.2 10 13 10H21m-3-3 3 3-3 3M3 17h2.5c4.8 0 8.2-10 13-10H21m-3-3 3 3-3 3"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h2.5c4.8 0 8.2 10 13 10H21m-3-3 3 3-3 3M3 17h2.5c1.8 0 3.2-1.6 4.5-3.5M14 8.5c1.3-1 2.7-1.5 4.5-1.5H21m-3-3 3 3-3 3"/></svg>';
             boutonAleatoireGlobal.setAttribute('aria-pressed', String(modeAleatoire));
+            const libelleAleatoire = modeAleatoire ? 'Lecture aléatoire activée' : 'Lecture aléatoire désactivée';
+            boutonAleatoireGlobal.setAttribute('aria-label', libelleAleatoire);
+            boutonAleatoireGlobal.title = libelleAleatoire;
             boutonRepetitionGlobal.classList.toggle('actif', modeRepetition !== 'aucun');
             boutonRepetitionGlobal.setAttribute('aria-pressed', String(modeRepetition !== 'aucun'));
             const libelleRepetition = modeRepetition === 'titre' ? 'Répéter ce titre' : modeRepetition === 'liste' ? 'Répéter cet EP' : 'Répétition désactivée';
+            boutonRepetitionGlobal.innerHTML = modeRepetition === 'titre' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/><path d="M12 9v6m-1.5-4.5L12 9l1.5 1.5"/></svg>' : modeRepetition === 'liste' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/><path d="M4 4l16 16"/></svg>';
             boutonRepetitionGlobal.setAttribute('aria-label', libelleRepetition);
             boutonRepetitionGlobal.title = libelleRepetition;
         }
