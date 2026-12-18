@@ -23,29 +23,35 @@
         #mini-commandes { display:flex; align-items:center; gap:8px; flex:0 0 auto; }
         #mini-commandes button { width:36px; height:40px; border:0; border-radius:8px; background:transparent; color:#fff; font-size:20px; cursor:pointer; }
         #mini-lecture { width: 44px; height: 44px; flex: 0 0 44px; border: 0; border-radius: 50%; background: #f2f2f2; color: #111; font-size: 19px; cursor: pointer; }
-        #lecteur-complet { display:none; flex:1 1 auto; min-height:0; overflow-y:auto; padding:24px 20px 34px; background:radial-gradient(ellipse at 50% 28%, #303030 0%, #171717 48%, #101010 100%); text-align:center; }
+        #lecteur-complet { display:none; flex:1 1 auto; min-height:0; overflow-y:auto; padding:18px 20px 30px; background:radial-gradient(ellipse at 50% 28%, #303030 0%, #171717 48%, #101010 100%); text-align:center; }
         #lecteur-complet.visible { display:flex; flex-direction:column; align-items:center; }
-        #fermer-lecteur { align-self:flex-start; border:0; background:transparent; color:#fff; font-size:25px; padding:8px 12px; cursor:pointer; }
-        #lecteur-pochette { width:min(66vw, 340px); aspect-ratio:1; object-fit:cover; border-radius:50%; box-shadow:0 12px 42px #0009; margin:18px auto 28px; background:#292929; }
-        #lecteur-complet.en-lecture #lecteur-pochette { animation: rotation-pochette 18s linear infinite; }
-        @keyframes rotation-pochette { to { transform:rotate(360deg); } }
+        #fermer-lecteur { align-self:flex-start; border:0; background:transparent; color:#fff; font-size:27px; padding:7px 12px; cursor:pointer; }
+        #lecteur-disque { position:relative; width:min(66vw, 340px); aspect-ratio:1; margin:12px auto 24px; border-radius:50%; overflow:hidden; background:#050505; box-shadow:0 0 0 8px #181818, 0 15px 40px rgba(0,0,0,.6); cursor:pointer; flex:0 0 auto; }
+        #lecteur-pochette { display:block; width:100%; height:100%; object-fit:cover; border-radius:50%; background:#292929; transform:rotate(0deg); transform-origin:center center; }
+        #lecteur-centre-disque { position:absolute; width:42px; height:42px; top:50%; left:50%; transform:translate(-50%,-50%); background:#111; border:5px solid #333; border-radius:50%; pointer-events:none; }
         #lecteur-titre { font-size:clamp(22px,4vw,30px); margin:0 0 8px; }
-        #lecteur-sous-titre { color:#bdbdbd; margin:0 0 26px; }
-        #lecteur-barre { width:min(100%,520px); accent-color:#fff; cursor:pointer; }
-        .lecteur-temps { width:min(100%,520px); display:flex; justify-content:space-between; color:#aaa; font-size:12px; margin-top:5px; }
-        #lecteur-commandes { display:flex; align-items:center; justify-content:center; gap:clamp(18px,5vw,36px); margin:28px 0 12px; }
-        #lecteur-commandes button { border:0; background:transparent; color:#fff; font-size:28px; cursor:pointer; min-width:42px; min-height:48px; }
-        #lecteur-commandes #lecteur-play { width:66px; height:66px; border-radius:50%; background:#f4f4f4; color:#111; font-size:27px; }
-        #lecteur-etat { color:#888; font-size:12px; margin-top:10px; }
-        #lecteur-outils { display:flex; gap:14px; margin-top:16px; }
-        #lecteur-outils button { border:1px solid #555; border-radius:20px; padding:9px 16px; background:#222; color:#fff; cursor:pointer; }
-        #lecteur-outils button.actif { border-color:#fff; background:#444; }
-        #lecteur-volume { width:min(65%,220px); accent-color:#fff; margin-top:20px; }
+        #lecteur-sous-titre { color:#bdbdbd; margin:0 0 22px; }
+        #lecteur-barre { width:min(100%,620px); accent-color:#fff; cursor:pointer; }
+        .lecteur-temps { width:min(100%,620px); display:flex; justify-content:space-between; color:#aaa; font-size:12px; margin-top:7px; }
+        #lecteur-commandes { display:flex; align-items:center; justify-content:center; gap:12px; margin:22px 0 10px; flex-wrap:wrap; }
+        #lecteur-commandes button { width:48px; height:48px; border:0; border-radius:50%; background:#222; color:#fff; font-size:19px; cursor:pointer; transition:transform .15s,background .15s; }
+        #lecteur-commandes button:hover { transform:scale(1.08); background:#333; }
+        #lecteur-commandes #lecteur-play { width:62px; height:62px; background:#4da6ff; color:#fff; font-size:25px; }
+        #lecteur-commandes #lecteur-stop { background:#e05252; }
+        #lecteur-commandes #lecteur-precedent, #lecteur-commandes #lecteur-suivant { background:#343434; }
+        #lecteur-etat { color:#888; font-size:12px; margin:8px 0; }
+        #lecteur-outils { display:flex; gap:10px; margin-top:12px; justify-content:center; flex-wrap:wrap; }
+        #lecteur-outils button { border:1px solid #555; border-radius:20px; padding:9px 14px; background:#222; color:#fff; cursor:pointer; }
+        #lecteur-outils button.actif { border-color:#4da6ff; background:#245d8e; }
+        #lecteur-outils #bouton-repetition-global.actif { border-color:#b06cff; background:#633b87; }
+        #lecteur-volume-zone { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:18px; }
+        #lecteur-muet { width:42px; height:42px; border:0; border-radius:50%; background:#222; color:#fff; cursor:pointer; font-size:18px; }
+        #lecteur-volume { width:min(55vw,220px); accent-color:#fff; }
         #fenetre-paroles-globale { display:none; position:absolute; inset:0; z-index:5; background:#111; overflow:auto; padding:22px; text-align:left; }
         #fenetre-paroles-globale.visible { display:block; }
         #fenetre-paroles-globale button { border:0; background:transparent; color:#fff; font-size:22px; cursor:pointer; }
         #paroles-globales-texte { white-space:pre-wrap; line-height:1.75; max-width:700px; margin:24px auto; }
-        @media (max-width:480px) { #lecteur-complet { padding:14px 18px 26px; } #lecteur-pochette { width:min(70vw,300px); margin:12px auto 24px; } }
+        @media (max-width:480px) { #lecteur-complet { padding:12px 16px 24px; } #lecteur-disque { width:min(70vw,300px); margin:10px auto 20px; } #lecteur-commandes { gap:8px; } #lecteur-commandes button { width:44px; height:44px; } #lecteur-commandes #lecteur-play { width:56px; height:56px; } }
     </style>
 </head>
 <body>
@@ -64,8 +70,11 @@
         </div>
     </section>
     <section id="lecteur-complet" aria-label="Lecteur audio complet" aria-hidden="true">
-        <button id="fermer-lecteur" type="button" aria-label="Fermer le lecteur">←</button>
-        <img id="lecteur-pochette" alt="Pochette du morceau">
+        <button id="fermer-lecteur" type="button" aria-label="Réduire le lecteur">←</button>
+        <div id="lecteur-disque" role="button" tabindex="0" aria-label="Lecture ou pause">
+            <img id="lecteur-pochette" alt="Pochette du morceau">
+            <span id="lecteur-centre-disque"></span>
+        </div>
         <h1 id="lecteur-titre">Aucun morceau sélectionné</h1>
         <p id="lecteur-sous-titre">Gui7LauM</p>
         <input id="lecteur-barre" type="range" min="0" max="1000" value="0" aria-label="Position dans le morceau">
@@ -73,6 +82,7 @@
         <div id="lecteur-commandes">
             <button id="lecteur-precedent" type="button" aria-label="Morceau précédent">⏮</button>
             <button id="lecteur-play" type="button" aria-label="Lecture">▶</button>
+            <button id="lecteur-stop" type="button" aria-label="Arrêter">⏹</button>
             <button id="lecteur-suivant" type="button" aria-label="Morceau suivant">⏭</button>
         </div>
         <p id="lecteur-etat">Le lecteur est prêt</p>
@@ -82,7 +92,10 @@
             <button id="bouton-paroles-globales" type="button">🎤 Paroles</button>
             <button id="bouton-partage-global" type="button">↗ Partager</button>
         </div>
-        <input id="lecteur-volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+        <div id="lecteur-volume-zone">
+            <button id="lecteur-muet" type="button" aria-label="Couper le son">🔊</button>
+            <input id="lecteur-volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+        </div>
     </section>
     <section id="fenetre-paroles-globale" aria-label="Paroles du morceau">
         <button id="fermer-paroles-globales" type="button">← Retour au lecteur</button>
@@ -105,6 +118,13 @@
         const progression = document.querySelector('#mini-progression span');
         const lecteurComplet = document.getElementById('lecteur-complet');
         const lecteurPochette = document.getElementById('lecteur-pochette');
+        const lecteurDisque = document.getElementById('lecteur-disque');
+        const lecteurMuet = document.getElementById('lecteur-muet');
+        let angleDisque = 0;
+        let rotationEnCours = false;
+        let derniereRotation = null;
+        let animationDisque = null;
+        let volumeAvantMuet = 1;
         const lecteurTitre = document.getElementById('lecteur-titre');
         const lecteurSousTitre = document.getElementById('lecteur-sous-titre');
         const lecteurBarre = document.getElementById('lecteur-barre');
@@ -210,10 +230,28 @@
             return minutes + ':' + reste;
         }
 
+        function animerDisque(timestamp) {
+            if (!rotationEnCours) {
+                animationDisque = null;
+                derniereRotation = null;
+                return;
+            }
+            if (derniereRotation === null) derniereRotation = timestamp;
+            angleDisque = (angleDisque + (timestamp - derniereRotation) * 0.045) % 360;
+            lecteurPochette.style.transform = `rotate(${angleDisque}deg)`;
+            derniereRotation = timestamp;
+            animationDisque = requestAnimationFrame(animerDisque);
+        }
+
         function synchroniserLecteurComplet() {
             lecteurPlay.textContent = audio.paused ? '▶' : 'Ⅱ';
             lecteurPlay.setAttribute('aria-label', audio.paused ? 'Lecture' : 'Pause');
-            lecteurComplet.classList.toggle('en-lecture', !audio.paused);
+            if (audio.paused) {
+                rotationEnCours = false;
+            } else {
+                rotationEnCours = true;
+                if (!animationDisque) animationDisque = requestAnimationFrame(animerDisque);
+            }
             const duree = Number.isFinite(audio.duration) ? audio.duration : 0;
             lecteurBarre.value = duree > 0 ? String(Math.round((audio.currentTime / duree) * 1000)) : '0';
             lecteurTemps.textContent = formaterTemps(audio.currentTime || 0);
@@ -222,7 +260,10 @@
         }
 
         function ouvrirLecteurComplet() {
+            if (lecteurOuvert) return;
             lecteurOuvert = true;
+            const etat = Object.assign({}, history.state || {}, { gui7laumLecteurOuvert: true });
+            history.pushState(etat, '', location.href);
             frame.classList.add('player-open');
             if (morceau) {
                 lecteurTitre.textContent = morceau.titre || 'Lecture en cours';
@@ -235,13 +276,23 @@
             synchroniserLecteurComplet();
         }
 
-        function fermerLecteurComplet() {
+        function fermerLecteurComplet(depuisHistorique = false) {
+            if (!lecteurOuvert) return;
+            if (!depuisHistorique && history.state?.gui7laumLecteurOuvert) {
+                history.back();
+                return;
+            }
             lecteurOuvert = false;
             frame.classList.remove('player-open');
             lecteurComplet.classList.remove('visible');
             lecteurComplet.setAttribute('aria-hidden', 'true');
+            fenetreParoles.classList.remove('visible');
             afficherMini();
         }
+
+        window.addEventListener('popstate', () => {
+            if (lecteurOuvert) fermerLecteurComplet(true);
+        });
 
         function mettreAJourBouton() {
             bouton.textContent = audio.paused ? '▶' : 'Ⅱ';
@@ -263,6 +314,10 @@
                 Number(morceau.index) !== Number(nouveauMorceau.index)
             );
             morceau = nouveauMorceau;
+            if (changementDeTitre) {
+                angleDisque = 0;
+                lecteurPochette.style.transform = 'rotate(0deg)';
+            }
             if (morceau) {
                 if (modeAleatoire) {
                     const albumActuel = artistesData[morceau.artisteId]?.albums?.find(a => a.id === morceau.albumId);
@@ -315,7 +370,7 @@
         });
         bouton.addEventListener('click', () => {
             if (!morceau) return;
-            if (!audio.src) { actionMini('play'); return; }
+            if (!audio.src) { chargerTitreMini('play', true); return; }
             if (audio.paused) audio.play().catch(erreur => console.warn('Lecture impossible :', erreur));
             else audio.pause();
         });
@@ -373,7 +428,9 @@
             if (!album?.morceaux?.length) return;
 
             let index;
-            if (modeAleatoire) {
+            if (action === 'play') {
+                index = Number(morceau.index);
+            } else if (modeAleatoire) {
                 if (!ordreAleatoire.length || !ordreAleatoire.includes(Number(morceau.index))) {
                     preparerOrdreAleatoire(album, Number(morceau.index));
                 }
@@ -469,7 +526,12 @@
         }
         boutonAleatoireGlobal.addEventListener('click', changerModeAleatoire);
         boutonRepetitionGlobal.addEventListener('click', changerModeRepetition);
-        lecteurVolume.addEventListener('input', () => { audio.volume = Number(lecteurVolume.value); });
+        lecteurVolume.addEventListener('input', () => {
+            audio.volume = Number(lecteurVolume.value);
+            audio.muted = false;
+            if (audio.volume > 0) volumeAvantMuet = audio.volume;
+            lecteurMuet.textContent = audio.volume === 0 ? '🔇' : '🔊';
+        });
         audio.volume = Number(lecteurVolume.value);
         document.getElementById('bouton-paroles-globales').addEventListener('click', afficherParolesGlobales);
         document.getElementById('fermer-paroles-globales').addEventListener('click', () => fenetreParoles.classList.remove('visible'));
@@ -496,6 +558,43 @@
             if (!audio.src) return;
             if (audio.paused) audio.play().catch(erreur => console.warn('Lecture impossible :', erreur));
             else audio.pause();
+        });
+        function basculerLectureDepuisDisque() {
+            if (!audio.src) {
+                if (morceau) chargerTitreMini('play', true);
+                return;
+            }
+            if (audio.paused) audio.play().catch(erreur => console.warn('Lecture impossible :', erreur));
+            else audio.pause();
+        }
+        lecteurDisque.addEventListener('click', basculerLectureDepuisDisque);
+        lecteurDisque.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                basculerLectureDepuisDisque();
+            }
+        });
+        document.getElementById('lecteur-stop').addEventListener('click', () => {
+            audio.pause();
+            try { audio.currentTime = 0; } catch (_) {}
+            angleDisque = 0;
+            rotationEnCours = false;
+            lecteurPochette.style.transform = 'rotate(0deg)';
+            synchroniserLecteurComplet();
+        });
+        lecteurMuet.addEventListener('click', () => {
+            if (audio.muted || audio.volume === 0) {
+                audio.muted = false;
+                audio.volume = volumeAvantMuet || 1;
+                lecteurVolume.value = String(audio.volume);
+                lecteurMuet.textContent = '🔊';
+                lecteurMuet.setAttribute('aria-label', 'Couper le son');
+            } else {
+                volumeAvantMuet = audio.volume || 1;
+                audio.muted = true;
+                lecteurMuet.textContent = '🔇';
+                lecteurMuet.setAttribute('aria-label', 'Rétablir le son');
+            }
         });
         lecteurBarre.addEventListener('input', () => {
             if (Number.isFinite(audio.duration) && audio.duration > 0) {

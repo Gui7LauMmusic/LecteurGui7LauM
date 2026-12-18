@@ -1,0 +1,25 @@
+PATCH GUI7LAUM — CORRECTIFS LECTEUR V2
+
+Fichiers à remplacer :
+- app-shell.html
+- js/lecteur.js
+- css/style.css
+- sw.js
+
+Améliorations :
+- Restauration du disque cliquable et de sa rotation progressive.
+- La pochette conserve son angle lorsqu'on met en pause et reprend sa rotation au même endroit.
+- Restauration des commandes visuelles colorées, avec précédent, lecture/pause, stop, suivant, aléatoire, répétition, paroles, partage et volume/muet.
+- Le bouton de retour du téléphone (historique navigateur) réduit le lecteur complet et revient à la page précédente, sans interrompre la musique.
+- Centrage du titre, du texte d'introduction et des libellés de versions sur la page de choix des versions.
+- Téléchargement d'album : progression, nouvelles tentatives sur les erreurs réseau temporaires, identification du morceau qui bloque et message distinct en cas de stockage saturé. Les téléchargements déjà présents sont conservés.
+- Cache du site : gui7laum-v24.
+
+IMPORTANT :
+Le cache audio reste strictement inchangé : gui7laum-audio-v1.
+Ne pas supprimer ce cache et ne pas le renommer.
+Aucun fichier audio n'est inclus dans ce patch.
+
+Installation :
+Décompresser à la racine du projet et accepter le remplacement des quatre fichiers.
+Envoyer les quatre fichiers remplacés sur GitHub.

@@ -521,106 +521,98 @@ async function changerEtatTelechargement(
    ========================= */
 
 async function telechargerAlbum() {
+    if (!boutonTelechargerAlbum) return;
 
-    if (!boutonTelechargerAlbum) {
-        return;
-    }
-
-    const albumTelecharge =
-        await albumEstEntierementTelecharge();
-
+    const albumTelecharge = await albumEstEntierementTelecharge();
     boutonTelechargerAlbum.disabled = true;
 
     if (albumTelecharge) {
-
-        boutonTelechargerAlbum.textContent =
-            "⏳ Suppression...";
-
+        boutonTelechargerAlbum.textContent = "⏳ Suppression...";
         try {
-
-            const cache =
-                await caches.open(CACHE_AUDIO_NAME);
-
-            const morceauxDisponibles =
-                album.morceaux.filter(morceau =>
-                    estDisponible(morceau)
-                );
-
+            const cache = await caches.open(CACHE_AUDIO_NAME);
+            const morceauxDisponibles = album.morceaux.filter(morceau => estDisponible(morceau));
             for (const morceau of morceauxDisponibles) {
-
                 await cache.delete(morceau.fichier);
                 if (morceau.ancienFichier) await cache.delete(morceau.ancienFichier);
             }
-
             await mettreAJourPastillesTelechargement();
-
         } catch (erreur) {
-
-            console.error(erreur);
-
-            alert(
-                "Impossible de supprimer le téléchargement de l'album."
-            );
+            console.error("Erreur lors de la suppression de l'album :", erreur);
+            alert("Impossible de supprimer le téléchargement de l'album. " + (erreur?.message || ""));
         }
-
     } else {
-
-        boutonTelechargerAlbum.textContent =
-            "⏳ Téléchargement...";
+        const morceauxDisponibles = album.morceaux.filter(morceau => estDisponible(morceau));
+        let morceauEnCours = null;
+        let nombreTelecharges = 0;
+        boutonTelechargerAlbum.textContent = "⏳ Préparation...";
 
         try {
-
-            const morceauxDisponibles =
-                album.morceaux.filter(morceau =>
-                    estDisponible(morceau)
-                );
-
-            const cache =
-                await caches.open(CACHE_AUDIO_NAME);
+            const cache = await caches.open(CACHE_AUDIO_NAME);
 
             for (const morceau of morceauxDisponibles) {
-
-                const dejaTelecharge =
-                    await obtenirAudioEnCache(morceau);
-
+                morceauEnCours = morceau;
+                const dejaTelecharge = await obtenirAudioEnCache(morceau);
                 if (dejaTelecharge) {
+                    nombreTelecharges++;
+                    boutonTelechargerAlbum.textContent = `⏳ ${nombreTelecharges}/${morceauxDisponibles.length}`;
                     continue;
                 }
 
-                const reponse =
-                    await fetch(morceau.fichier);
+                boutonTelechargerAlbum.textContent =
+                    `⏳ ${nombreTelecharges + 1}/${morceauxDisponibles.length}`;
 
-                if (!reponse.ok) {
-                    throw new Error(
-                        "Impossible de télécharger : " +
-                        morceau.fichier
-                    );
+                let derniereErreur = null;
+                for (let tentative = 1; tentative <= 3; tentative++) {
+                    try {
+                        const reponse = await fetch(morceau.fichier, { cache: "no-store" });
+                        if (!reponse.ok) {
+                            throw new Error(`Erreur HTTP ${reponse.status}`);
+                        }
+                        await cache.put(morceau.fichier, reponse.clone());
+                        derniereErreur = null;
+                        break;
+                    } catch (erreur) {
+                        derniereErreur = erreur;
+                        const stockagePlein =
+                            erreur?.name === "QuotaExceededError" ||
+                            /quota|storage.*full|disk.*full/i.test(String(erreur?.message || ""));
+                        if (stockagePlein) {
+                            throw new Error("Espace de stockage insuffisant sur cet appareil. Libère de l'espace puis réessaie.");
+                        }
+                        if (tentative < 3 && (erreur instanceof TypeError || /HTTP 5\d\d|HTTP 429/.test(erreur?.message || ""))) {
+                            await new Promise(resolve => setTimeout(resolve, 700 * tentative));
+                        } else {
+                            throw erreur;
+                        }
+                    }
                 }
 
-                await cache.put(
-                    morceau.fichier,
-                    reponse.clone()
-                );
-
+                if (derniereErreur) throw derniereErreur;
+                nombreTelecharges++;
                 await mettreAJourPastillesTelechargement();
             }
-
         } catch (erreur) {
-
-            console.error(erreur);
-
+            console.error("Échec du téléchargement de l'album :", {
+                titre: morceauEnCours?.titre,
+                fichier: morceauEnCours?.fichier,
+                erreur
+            });
+            const titreBloquant = morceauEnCours?.titre
+                ? `\nMorceau concerné : ${morceauEnCours.titre}.`
+                : "";
+            const detail = erreur?.name === "QuotaExceededError"
+                ? "Espace de stockage insuffisant sur cet appareil. Libère de l'espace puis réessaie."
+                : (erreur?.message || "Erreur inconnue.");
             alert(
-                "Impossible de télécharger tout l’album. Vérifie ta connexion Internet."
+                `Le téléchargement de l'album s'est arrêté après ${nombreTelecharges} morceau(x).${titreBloquant}\n\nDétail : ${detail}\n\nLes morceaux déjà téléchargés sont conservés. Tu peux relancer le téléchargement pour reprendre.`
             );
         }
     }
 
     boutonTelechargerAlbum.disabled = false;
-
     await mettreAJourPastillesTelechargement();
     await mettreAJourBoutonAlbum();
 }
-
 
 /* =========================
    AFFICHAGE DES MORCEAUX

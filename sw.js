@@ -1,4 +1,4 @@
-const CACHE_NAME = "gui7laum-v23";
+const CACHE_NAME = "gui7laum-v24";
 // Ne jamais modifier ni supprimer ce cache : il contient les téléchargements audio.
 const CACHE_AUDIO_NAME = "gui7laum-audio-v1";
 

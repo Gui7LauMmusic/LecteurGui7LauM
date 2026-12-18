@@ -174,16 +174,20 @@ h1 {
 
 .page-versions > h1 {
     margin: 8px 0 10px;
+    text-align: center;
 }
 
 .intro-versions {
     color: #aaa;
     margin: 0 0 30px;
+    text-align: center;
 }
 
 .liste-versions {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(190px, 220px));
+    justify-content: center;
+    justify-items: center;
     gap: 25px;
 }
 
@@ -191,6 +195,7 @@ h1 {
     display: block;
     width: 100%;
     max-width: 220px;
+    text-align: center;
 }
 
 .carte-version img {
