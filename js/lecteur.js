@@ -1768,8 +1768,6 @@ if (boutonPartager) {
                 try {
 
                     await navigator.share({
-                        title: titre,
-                        text: texte,
                         url: url
                     });
 
