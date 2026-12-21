@@ -1,4 +1,4 @@
-const CACHE_NAME = "gui7laum-v27";
+const CACHE_NAME = "gui7laum-v28";
 // Ne jamais modifier ni supprimer ce cache : il contient les téléchargements audio.
 const CACHE_AUDIO_NAME = "gui7laum-audio-v1";
 
@@ -24,6 +24,8 @@ const FICHIERS_A_METTRE_EN_CACHE = [
     "./images/pochettes/gui7laum-ia/01 - Elle e(s)t moi/Elle e(s)t moi (version acoustique).png",
     "./images/pochettes/gui7laum-ia/01 - Elle e(s)t moi/Elle e(s)t moi (Piano-Voix).png",
     "./images/pochettes/gui7laum-ia/02 - On est bien comme on est/On est bien comme on est.png",
+    "./images/pochettes/gui7laum-ia/02 - On est bien comme on est/On est bien comme on est (version acoustique).png",
+    "./images/pochettes/gui7laum-ia/02 - On est bien comme on est/On est bien comme on est (Piano-voix).jpg",
     "./images/pochettes/pochette-a-venir.svg",
     "./images/icones/icon-192.png",
     "./images/icones/icon-512.png"

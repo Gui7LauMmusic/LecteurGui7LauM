@@ -188,7 +188,6 @@ const artistes = {
                 suffixeParoles: " (version acoustique)",
                 annee: "2026",
                 pochette: "images/pochettes/gui7laum-ia/02 - On est bien comme on est/On est bien comme on est (version acoustique).png",
-                pochetteAvenir: true,
                 morceaux: creerMorceaux({
                     titres: [
                         "Dans ma tête", "Ça me fait mal", "Lonely heart",
@@ -229,8 +228,7 @@ const artistes = {
                 version: "Version piano-voix",
                 suffixeParoles: " (Piano-voix)",
                 annee: "2026",
-                pochette: "images/pochettes/gui7laum-ia/02 - On est bien comme on est/On est bien comme on est (Piano-voix).png",
-                pochetteAvenir: true,
+                pochette: "images/pochettes/gui7laum-ia/02 - On est bien comme on est/On est bien comme on est (Piano-voix).jpg",
                 morceaux: creerMorceaux({
                     titres: [
                         "Dans ma tête", "Ça me fait mal", "Lonely heart",
